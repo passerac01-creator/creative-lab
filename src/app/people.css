@@ -1,0 +1,556 @@
+/* ═══════════════════════════════════════════════════════════════
+   PERSONNES & LUMIÈRE — portraits générés (Flow) détourés,
+   ampoule « idée » animée, fonds photographiques de sections
+   et héros photo des fiches réalisations.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Fonds photographiques de sections (opacité faible + voile) ── */
+
+.section-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -10;
+  overflow: hidden;
+  pointer-events: none;
+  --bd-dark: 0.2;
+  --bd-light: 0.14;
+  --bd-veil: var(--color-ink);
+}
+
+.section-backdrop--paper {
+  --bd-veil: var(--color-paper);
+}
+
+.section-backdrop__img {
+  object-fit: cover;
+  opacity: var(--bd-dark);
+  filter: saturate(0.82) contrast(1.02);
+}
+
+.section-backdrop__veil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--bd-veil) 95%, transparent) 0%,
+    color-mix(in srgb, var(--bd-veil) 52%, transparent) 32%,
+    color-mix(in srgb, var(--bd-veil) 50%, transparent) 68%,
+    color-mix(in srgb, var(--bd-veil) 96%, transparent) 100%
+  );
+}
+
+html[data-theme="light"] .section-backdrop__img {
+  opacity: var(--bd-light);
+  filter: saturate(0.9) contrast(1.01);
+}
+
+/* ── Ampoule « idée » qui s'allume ────────────────────────────── */
+
+.idea-bulb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: var(--bulb-size, 5rem);
+  height: var(--bulb-size, 5rem);
+  color: var(--color-accent-ink, var(--color-lime));
+}
+
+.idea-bulb__halo {
+  position: absolute;
+  inset: -42%;
+  z-index: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, currentColor 50%, transparent) 0%,
+    color-mix(in srgb, currentColor 18%, transparent) 42%,
+    transparent 68%
+  );
+  filter: blur(10px);
+  opacity: 0.7;
+}
+
+.idea-bulb__rays {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.idea-bulb__rays i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(2px, calc(var(--bulb-size, 5rem) * 0.045));
+  height: calc(var(--bulb-size, 5rem) * 0.13);
+  border-radius: 99px;
+  background: currentColor;
+  transform: translate(-50%, -50%) rotate(calc(var(--r) * 45deg))
+    translateY(calc(var(--bulb-size, 5rem) * -0.47));
+  opacity: 0.82;
+}
+
+/* Plus aucun cercle blanc derrière l'ampoule : le pictogramme flotte,
+   entouré de son halo et de ses rayons. */
+.idea-bulb__disc {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 92%;
+  height: 92%;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+.idea-bulb__svg {
+  width: 86%;
+  height: 86%;
+  overflow: visible;
+  filter: drop-shadow(
+    0 0.2rem 0.55rem color-mix(in srgb, currentColor 48%, transparent)
+  );
+}
+
+.idea-bulb__glass {
+  fill: var(--color-accent-ink, var(--color-lime));
+  stroke: var(--color-accent-ink, var(--color-lime));
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.idea-bulb__filament {
+  fill: none;
+  stroke: #ffffff;
+  stroke-width: 2.3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.idea-bulb__base {
+  fill: none;
+  stroke: var(--color-accent-ink, var(--color-lime));
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.idea-bulb.is-lit .idea-bulb__disc {
+  animation: bulb-disc 1.25s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.idea-bulb.is-lit .idea-bulb__halo {
+  animation: bulb-halo 3.6s ease-in-out 1.2s infinite;
+}
+
+.idea-bulb.is-lit .idea-bulb__rays i {
+  animation: bulb-ray 3.4s ease-in-out infinite;
+  animation-delay: calc(var(--r) * -0.18s - 1.2s);
+}
+
+@keyframes bulb-disc {
+  0% {
+    scale: 0.82;
+    filter: brightness(0.86);
+  }
+  38% {
+    scale: 1.09;
+    filter: brightness(1.22);
+  }
+  62% {
+    scale: 0.97;
+  }
+  100% {
+    scale: 1;
+    filter: brightness(1);
+  }
+}
+
+@keyframes bulb-halo {
+  0%,
+  100% {
+    opacity: 0.62;
+    scale: 0.94;
+  }
+  50% {
+    opacity: 1;
+    scale: 1.08;
+  }
+}
+
+@keyframes bulb-ray {
+  0%,
+  100% {
+    opacity: 0.4;
+    scale: 1 0.68;
+  }
+  50% {
+    opacity: 1;
+    scale: 1 1.16;
+  }
+}
+
+/* ── Scène héros : trois portraits détourés + cartes + ampoule ── */
+
+.hero-stage {
+  position: relative;
+  width: 100%;
+  max-width: 40rem;
+  margin-inline: auto;
+  aspect-ratio: 1 / 1.04;
+  container-type: inline-size;
+  isolation: isolate;
+}
+
+.hero-stage__glow {
+  position: absolute;
+  inset: -12% -10%;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(44% 42% at 72% 24%, color-mix(in srgb, var(--color-lime) 36%, transparent), transparent 70%),
+    radial-gradient(46% 46% at 24% 78%, color-mix(in srgb, var(--color-lime) 22%, transparent), transparent 72%);
+  filter: blur(30px);
+}
+
+html[data-theme="light"] .hero-stage__glow {
+  background:
+    radial-gradient(44% 42% at 72% 24%, rgba(91, 155, 255, 0.42), transparent 70%),
+    radial-gradient(46% 46% at 24% 78%, rgba(143, 186, 255, 0.32), transparent 72%);
+}
+
+/* Thème BLACK : aucun halo bleu circulaire dans le héros ; ils sont conservés
+   tels quels dans la version LIGHT ci-dessus. */
+html:not([data-theme="light"]) .hero-bg-glow,
+html:not([data-theme="light"]) .hero-bg-glow-b,
+html:not([data-theme="light"]) .hero-stage__glow {
+  display: none;
+}
+
+.hero-stage__floor {
+  position: absolute;
+  left: 2%;
+  right: 2%;
+  bottom: 0;
+  z-index: 1;
+  height: 22%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(50% 50% at 50% 50%, rgba(4, 16, 46, 0.36), transparent 72%);
+  filter: blur(18px);
+}
+
+html[data-theme="light"] .hero-stage__floor {
+  background: radial-gradient(50% 50% at 50% 50%, rgba(21, 94, 239, 0.22), transparent 72%);
+}
+
+.hero-stage__orb {
+  z-index: 1;
+}
+
+.hero-stage__fill {
+  position: absolute;
+  inset: 0;
+}
+
+.hero-stage__mock {
+  position: absolute;
+  z-index: 2;
+  will-change: transform;
+}
+
+.hero-stage__mock .hs-window {
+  width: 100%;
+}
+
+.hero-stage__mock--web {
+  left: -2.5%;
+  top: 1.5%;
+  width: 55%;
+  z-index: 2;
+}
+
+.hero-stage__mock--dash {
+  right: -4%;
+  top: 7%;
+  width: 47%;
+  z-index: 2;
+}
+
+.hero-stage__mock--reel {
+  left: 44%;
+  top: -5%;
+  width: 18%;
+  z-index: 3;
+}
+
+.hero-person {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  filter: drop-shadow(0 1.6rem 1.7rem rgba(4, 16, 46, 0.34));
+  will-change: transform;
+}
+
+.hero-person__inner {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 76%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 76%, transparent 100%);
+}
+
+.hero-person--artisan {
+  left: -6%;
+  bottom: -4%;
+  height: 64%;
+  aspect-ratio: 857 / 1400;
+  z-index: 5;
+}
+
+.hero-person--agri {
+  right: -10%;
+  bottom: -3%;
+  height: 70%;
+  aspect-ratio: 1016 / 1361;
+  z-index: 7;
+}
+
+.hero-person--host {
+  left: 22%;
+  bottom: -4%;
+  height: 74%;
+  aspect-ratio: 1018 / 1400;
+  z-index: 8;
+}
+
+.hero-stage__bulb {
+  position: absolute;
+  left: 18%;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.hero-stage__bulb-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.44rem 0.74rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--color-bone) 16%, transparent);
+  background: color-mix(in srgb, var(--color-ink) 82%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  color: color-mix(in srgb, var(--color-bone) 90%, transparent);
+  font-family: var(--font-mono);
+  font-size: clamp(0.5rem, 1.5cqw, 0.625rem);
+  font-weight: 500;
+  letter-spacing: 0.09em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 0.9rem 2rem rgba(4, 16, 46, 0.22);
+}
+
+html[data-theme="light"] .hero-stage__bulb-label {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(10, 27, 53, 0.12);
+  color: var(--color-navy);
+  box-shadow: 0 0.8rem 1.8rem rgba(10, 27, 53, 0.12);
+}
+
+.hero-stage .hero-stage__chip {
+  right: -1%;
+  bottom: 0;
+  z-index: 11;
+}
+
+@media (max-width: 40rem) {
+  .hero-stage {
+    aspect-ratio: 1 / 1.06;
+  }
+  .hero-stage__bulb {
+    left: 15%;
+  }
+  .hero-stage .hero-stage__chip {
+    right: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .idea-bulb.is-lit .idea-bulb__disc,
+  .idea-bulb.is-lit .idea-bulb__halo,
+  .idea-bulb.is-lit .idea-bulb__rays i {
+    animation: none !important;
+  }
+  .hero-person,
+  .hero-stage__bulb,
+  .hero-stage__mock,
+  .hero-stage__orb,
+  .hs-orb-wrap {
+    transform: none !important;
+  }
+}
+
+/* ── Héros photo des fiches réalisations ─────────────────────── */
+
+.project-hero--photo {
+  /* Texte toujours clair sur la photo, quel que soit le thème du site. */
+  --color-bone: #f5f5f0;
+  --color-sage: #c5d1df;
+  --color-lime: #4d8dff;
+  --accent-ink: #a3c6ff;
+  --color-ink: #080b0a;
+  color: #f5f5f0;
+}
+
+.project-hero__media {
+  position: absolute;
+  inset: 0;
+  z-index: -20;
+}
+
+.project-hero__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: -10;
+  background: linear-gradient(
+    100deg,
+    rgba(4, 12, 26, 0.96) 0%,
+    rgba(4, 12, 26, 0.9) 34%,
+    rgba(4, 12, 26, 0.64) 64%,
+    rgba(4, 12, 26, 0.34) 100%
+  );
+}
+
+@media (max-width: 63.99rem) {
+  .project-hero__scrim {
+    background: linear-gradient(
+      180deg,
+      rgba(4, 12, 26, 0.45) 0%,
+      rgba(4, 12, 26, 0.7) 38%,
+      rgba(4, 12, 26, 0.94) 100%
+    );
+  }
+}
+
+.project-hero--photo .project-hero__scrim + .container-lab {
+  z-index: 1;
+}
+
+/* ── Héros épuré : uniquement les personnes + l'ampoule ───────── */
+
+.hero-stage {
+  max-width: 44rem;
+  aspect-ratio: 1 / 1.03;
+}
+
+/* La boule/orbe et son anneau ont été retirés du héros : place nette aux portraits. */
+.hero-stage__orb,
+.hero-stage .hs-orb-wrap {
+  display: none !important;
+}
+
+/* Les translations X restent libres (débord latéral autorisé) mais les plans
+   sont coupés proprement aux bords haut/bas de la scène pour ne jamais
+   chevaucher les textes voisins pendant le scroll. */
+.hero-stage__actors {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  clip-path: inset(0 -12rem -12rem -12rem);
+}
+
+/* Portraits agrandis et déployés horizontalement au scroll. */
+.hero-person--artisan {
+  left: -8%;
+  bottom: -4%;
+  height: 79%;
+  z-index: 5;
+}
+
+.hero-person--agri {
+  right: -7%;
+  bottom: -2%;
+  height: 84%;
+  z-index: 7;
+}
+
+.hero-person--host {
+  left: 15%;
+  bottom: -4%;
+  height: 89%;
+  z-index: 8;
+}
+
+.hero-stage__bulb {
+  left: 9%;
+  top: 1%;
+  z-index: 10;
+}
+
+@media (min-width: 64rem) {
+  .hero-stage {
+    width: calc(100% + 2.75rem);
+    margin-left: -2rem;
+    margin-right: -0.75rem;
+  }
+}
+
+@media (max-width: 40rem) {
+  .hero-stage {
+    aspect-ratio: 1 / 1.02;
+    max-width: 27rem;
+    width: 100%;
+  }
+  .hero-stage__bulb {
+    left: 7%;
+    top: 1%;
+  }
+  .hero-person--artisan {
+    left: -9%;
+    height: 76%;
+  }
+  .hero-person--agri {
+    right: -8%;
+    height: 82%;
+  }
+  .hero-person--host {
+    left: 13%;
+    height: 87%;
+  }
+  .hero-stage__bulb-label {
+    font-size: 0.5rem;
+  }
+}
+
+/* Dérive horizontale créative des fonds photographiques au scroll (CSS
+   scroll-driven ; ignorée des navigateurs sans view(), figée en mouvement réduit). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .section-backdrop__img {
+      scale: 1.07;
+      animation: backdrop-x-drift linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+  }
+}
+
+@keyframes backdrop-x-drift {
+  from {
+    translate: -2.8% 0;
+  }
+  to {
+    translate: 2.8% 0;
+  }
+}
