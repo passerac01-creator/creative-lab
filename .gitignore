@@ -47,3 +47,5 @@ pnpm-debug.log*
 
 .vercel
 .env*
+
+/launch-video-vertical/
