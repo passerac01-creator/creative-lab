@@ -335,7 +335,22 @@ Dernière exécution : **19/19 tests Playwright réussis**, dont l'audit axe-cor
 
 ---
 
-## 9. Notes & limites connues
+## 9. Déploiement sur Vercel depuis GitHub
+
+Le dépôt GitHub public est **https://github.com/passerac01-creator/creative-lab** (branche `main`).
+
+1. Sur [vercel.com/new](https://vercel.com/new), importer le dépôt `passerac01-creator/creative-lab` (framework **Next.js** détecté, build `pnpm build`, Node 22+).
+2. Dans **Settings → Environment Variables**, ajouter avant le premier déploiement de production :
+   - `NEXT_PUBLIC_SITE_URL` = `https://votre-domaine.tld` (sans slash final ; les variables `NEXT_PUBLIC_*` sont intégrées au build, donc redéployer après modification) ;
+   - `NEXT_PUBLIC_CONTACT_EMAIL` et éventuellement `NEXT_PUBLIC_WHATSAPP_NUMBER` (chiffres uniquement) ;
+   - **réception du formulaire (obligatoire en production)** : soit `RESEND_API_KEY` + `CONTACT_TO_EMAIL` + `CONTACT_FROM_EMAIL` (domaine expéditeur vérifié chez Resend), soit `CONTACT_DISCORD_WEBHOOK_URL`, soit `CONTACT_WEBHOOK_URL` (Zapier / Make / n8n). Sans fournisseur, l'API tente d'écrire dans `.data/`, ce qui échoue sur le système de fichiers en lecture seule de Vercel.
+3. Déployer. Vercel fournit une URL `*.vercel.app` en HTTPS ; chaque `git push` sur `main` redéploie automatiquement.
+4. **Nom de domaine** : Vercel → projet → **Settings → Domains** → ajouter `votre-domaine.tld` et `www.votre-domaine.tld`. Chez le registrar, créer les enregistrements DNS indiqués par Vercel (généralement `A @ → 76.76.21.21` pour l'apex et `CNAME www → cname.vercel-dns.com` ; toujours reprendre les valeurs affichées dans le panneau Vercel). Le certificat HTTPS est généré automatiquement après propagation DNS. Mettre à jour `NEXT_PUBLIC_SITE_URL` avec ce domaine puis redéployer.
+5. Sur une page WordPress, ne pas essayer d'exécuter ce projet Next.js : utiliser un lien vers le domaine, ou intégrer le site déployé avec un bloc **HTML personnalisé** `<iframe src="https://votre-domaine.tld" …>` (les iframes sont possibles sur WordPress.org ; certains forfaits WordPress.com les bloquent).
+
+---
+
+## 10. Notes & limites connues
 
 - **Portfolio mixte** : les 3 premières réalisations (BlueStone Company Ltd, Design et Koncepts, Ahoénouyé) sont de vrais sites en ligne, capturés avec leurs contenus et marques (droits appartenant à leurs propriétaires respectifs). Les 6 concepts suivants (04 → 09) sont fictifs et signalés comme tels par `imageCredit` et l'encart de transparence.
 - **Visuels générés par IA et vidéos** : les portraits du héros, les six héros photo des concepts et les six sites de démonstration filmés sont des contenus générés par IA (Flow) ou construits pour l'illustration ; ils ne représentent aucune personne, marque ou entreprise réelle. Les 2 héros photo réels (BlueStone, Ahoénouyé) et les 3 vidéos réelles proviennent des sites publics des clients. Toutes les vidéos sont muettes et servent uniquement d'aperçu.
