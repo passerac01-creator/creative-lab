@@ -339,6 +339,16 @@ Dernière exécution : **19/19 tests Playwright réussis**, dont l'audit axe-cor
 
 Le dépôt GitHub public est **https://github.com/passerac01-creator/creative-lab** (branche `main`).
 
+**Déploiement déjà en place** : projet Vercel `edeb1/creative-lab`, connecté au dépôt GitHub, déployé en production sur **https://creative-lab-kohl.vercel.app**. `NEXT_PUBLIC_SITE_URL` est réglé sur `https://creativelabs.online` (Production et Preview). Le domaine **creativelabs.online** et le sous-domaine **www.creativelabs.online** (redirection 308 vers l'apex) sont ajoutés au projet Vercel ; il reste à saisir les enregistrements DNS chez Hostinger :
+
+| Type | Nom | Valeur |
+| --- | --- | --- |
+| `A` | `@` | `216.198.79.1` |
+| `A` | `@` | `64.29.17.1` |
+| `CNAME` | `www` | `3d58187dfcddb86f.vercel-dns-017.com.` |
+
+Remplacer l'ancien enregistrement A de parking Hostinger (`2.57.91.91`) et le CNAME `www → creativelabs.online`. Vérification ensuite : `pnpm dlx vercel@latest domains verify creativelabs.online` (et `www.creativelabs.online`). Le certificat HTTPS est émis automatiquement après propagation. **Le formulaire de contact n'est pas encore actif en production** : ajouter `CONTACT_DISCORD_WEBHOOK_URL` (ou Resend/webhook) dans les variables d'environnement Vercel puis redéployer.
+
 1. Sur [vercel.com/new](https://vercel.com/new), importer le dépôt `passerac01-creator/creative-lab` (framework **Next.js** détecté, build `pnpm build`, Node 22+).
 2. Dans **Settings → Environment Variables**, ajouter avant le premier déploiement de production :
    - `NEXT_PUBLIC_SITE_URL` = `https://votre-domaine.tld` (sans slash final ; les variables `NEXT_PUBLIC_*` sont intégrées au build, donc redéployer après modification) ;
