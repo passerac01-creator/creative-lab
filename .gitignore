@@ -29,6 +29,9 @@ next-env.d.ts
 /.preview-sites/
 /.preview-frames/
 
+# film de lancement local (projet éditable, médias et rendus)
+/launch-video/
+
 # local server log & Vercel CLI
 /.server.log
 /.vercel/
