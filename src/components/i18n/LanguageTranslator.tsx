@@ -41,6 +41,9 @@ function translateCore(core: string, dictionary: Dictionary): string | undefined
   const packRequest = core.match(/^Demander ce pack — (.+)$/);
   if (packRequest) return `Request this package — ${packRequest[1]}`;
 
+  const packTalk = core.match(/^Discuter avec nous — (.+)$/);
+  if (packTalk) return `Chat with us — ${packTalk[1]}`;
+
   const received = core.match(/^Demande enregistrée — (.+)$/);
   if (received) return `Request received — ${received[1]}`;
 

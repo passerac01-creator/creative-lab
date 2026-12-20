@@ -224,21 +224,26 @@ test("accueil : badge du héros retiré et trois packs après les cinq étapes",
     expect(texts[1], `prestation ${item}`).toContain(item.toLowerCase());
   }
 
-  // Pack 3 — SaaS / solution digitale + motion design, à partir de 150 000 FCFA.
+  // Pack 3 — SaaS / solution digitale + motion design : pas de prix affiché, on en discute.
   expect(texts[2]).toContain("saas & solution digitale");
-  expect(texts[2]).toMatch(/à partir de\s+150 000 fcfa/);
+  expect(texts[2]).toContain("discutons-en");
+  expect(texts[2]).toContain("discuter avec nous");
+  expect(texts[2]).not.toContain("150 000");
+  expect(texts[2]).not.toContain("à partir de");
   expect(texts[2]).toContain("saas ou application métier sur mesure");
   expect(texts[2]).toContain("solution digitale");
   expect(texts[2]).toContain("vidéo motion présentant votre produit ou service");
 
   // Les trois boutons mènent au formulaire avec le bon type de projet pré-rempli.
   const ctas = cards.getByRole("link", { name: /Demander ce pack/i });
-  await expect(ctas).toHaveCount(3);
+  await expect(ctas).toHaveCount(2);
   await expect(ctas.nth(0)).toHaveAttribute("href", "/contact?type=design-identite");
   await expect(ctas.nth(1)).toHaveAttribute("href", "/contact?type=site-web");
-  await expect(ctas.nth(2)).toHaveAttribute("href", "/contact?type=application");
+  const saasCta = cards.getByRole("link", { name: /Discuter avec nous/i });
+  await expect(saasCta).toHaveCount(1);
+  await expect(saasCta).toHaveAttribute("href", "/contact?type=application");
 
-  await ctas.nth(2).click();
+  await saasCta.click();
   await expect(page).toHaveURL(/\/contact\?type=application$/);
   await expect(page.locator("#contact-project-type")).toHaveValue("application");
   const budgetLabels = await page.locator("#contact-budget option").allInnerTexts();
@@ -834,20 +839,17 @@ test("préférence « réduire les animations » respectée et sans erreur d'hyd
   await context.close();
 });
 
-test("thème clair : bascule, persistance, palette bleu & blanc et retour au sombre", async ({ page }) => {
+test("thème clair par défaut : bascule sombre, persistance et retour au clair", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  // Thème clair par défaut sur tous les systèmes/appareils (aucun choix enregistré).
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  expect(await page.evaluate(() => localStorage.getItem("creative-lab-theme"))).toBeNull();
 
   const heroGlowDisplays = () =>
     page
       .locator(".hero-bg-glow, .hero-bg-glow-b, .hero-stage__glow")
       .evaluateAll((els) => els.map((el) => getComputedStyle(el).display));
-  // Thème BLACK : aucun halo bleu circulaire dans le héros.
-  expect(await heroGlowDisplays()).toEqual(["none", "none", "none"]);
-
-  await page.getByRole("button", { name: "Passer au thème clair" }).first().click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  // Thème LIGHT : les halos bleus sont conservés.
+  // Thème LIGHT par défaut : les halos bleus sont conservés.
   expect(await heroGlowDisplays()).toEqual(["block", "block", "block"]);
 
   const lightTokens = await page.evaluate(() => {
@@ -861,46 +863,54 @@ test("thème clair : bascule, persistance, palette bleu & blanc et retour au som
       accent: root.getPropertyValue("--color-lime").trim(),
       bodyBg: getComputedStyle(document.body).backgroundColor,
       ctaBg: cta ? getComputedStyle(cta).backgroundColor : "",
-      stored: localStorage.getItem("creative-lab-theme"),
+      themeColor: document.querySelector('meta[name="theme-color"]')?.getAttribute("content") || "",
     };
   });
   expect(lightTokens.ink).toBe("#f4f8fd");
   expect(lightTokens.bone).toBe("#06152c");
   expect(lightTokens.accent).toBe("#155eef");
   expect(lightTokens.ctaBg).toBe("rgb(21, 94, 239)");
-  expect(lightTokens.stored).toBe("light");
-  // Le fond du body glisse vers sa nouvelle valeur (transition douce de 350 ms).
-  await expect
-    .poll(async () => page.evaluate(() => getComputedStyle(document.body).backgroundColor))
-    .toBe("rgb(244, 248, 253)");
+  expect(lightTokens.bodyBg).toBe("rgb(244, 248, 253)");
+  expect(lightTokens.themeColor.toUpperCase()).toBe("#F4F8FD");
 
-  // Persistance au rechargement (thème appliqué avant le premier rendu).
-  await page.reload({ waitUntil: "networkidle" });
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await expect(page.getByRole("button", { name: "Passer au thème sombre" }).first()).toBeVisible();
-  await expect
-    .poll(async () => page.evaluate(() => getComputedStyle(document.body).backgroundColor))
-    .toBe("rgb(244, 248, 253)");
-
-  // Retour au thème signature.
+  // Bascule vers le thème signature sombre et mémorisation explicite.
   await page.getByRole("button", { name: "Passer au thème sombre" }).first().click();
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
   await expect
     .poll(async () => page.evaluate(() => getComputedStyle(document.body).backgroundColor))
     .toBe("rgb(8, 11, 10)");
+  // Thème BLACK : aucun halo bleu circulaire dans le héros.
   expect(await heroGlowDisplays()).toEqual(["none", "none", "none"]);
   expect(await page.evaluate(() => localStorage.getItem("creative-lab-theme"))).toBe("dark");
+
+  // Persistance du choix sombre au rechargement (appliqué avant le premier rendu).
+  await page.reload({ waitUntil: "networkidle" });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(page.getByRole("button", { name: "Passer au thème clair" }).first()).toBeVisible();
+  await expect
+    .poll(async () => page.evaluate(() => getComputedStyle(document.body).backgroundColor))
+    .toBe("rgb(8, 11, 10)");
+
+  // Retour au thème clair (choix explicite).
+  await page.getByRole("button", { name: "Passer au thème clair" }).first().click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+  await expect
+    .poll(async () => page.evaluate(() => getComputedStyle(document.body).backgroundColor))
+    .toBe("rgb(244, 248, 253)");
+  expect(await heroGlowDisplays()).toEqual(["block", "block", "block"]);
+  expect(await page.evaluate(() => localStorage.getItem("creative-lab-theme"))).toBe("light");
 });
 
 test("mobile : le menu propose aussi la bascule de thème", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/", { waitUntil: "networkidle" });
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   await page.locator('button[aria-controls="mobile-menu"]').click();
   const menu = page.locator("#mobile-menu");
   await expect(menu).toBeVisible();
-  await menu.getByRole("button", { name: "Passer au thème clair" }).click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await expect(menu.getByRole("button", { name: "Passer au thème sombre" })).toBeVisible();
+  await menu.getByRole("button", { name: "Passer au thème sombre" }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  await expect(menu.getByRole("button", { name: "Passer au thème clair" })).toBeVisible();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(1);
 });
@@ -1170,15 +1180,15 @@ test("accessibilité automatique (WCAG 2.1 A/AA) sur les pages clés — thèmes
 
   for (const route of routes) {
     await page.goto(route, { waitUntil: "networkidle" });
-    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-    await audit("sombre", route);
-
-    await page.getByRole("button", { name: "Passer au thème clair" }).first().click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
     await audit("clair", route);
 
     await page.getByRole("button", { name: "Passer au thème sombre" }).first().click();
     await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await audit("sombre", route);
+
+    await page.getByRole("button", { name: "Passer au thème clair" }).first().click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
   }
 
   expect(totalViolations, totalViolations.join("\n")).toEqual([]);

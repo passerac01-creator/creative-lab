@@ -177,9 +177,9 @@ export function PacksSection() {
                     size="md"
                     className="w-full"
                     icon="arrow-up-right"
-                    aria-label={`Demander ce pack — ${pack.name}`}
+                    aria-label={`${pack.ctaLabel ?? "Demander ce pack"} — ${pack.name}`}
                   >
-                    Demander ce pack
+                    {pack.ctaLabel ?? "Demander ce pack"}
                   </ButtonLink>
                 </div>
               </article>

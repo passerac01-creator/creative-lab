@@ -125,10 +125,12 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#080B0A",
+  themeColor: "#F4F8FD",
 };
 
-const themeInitScript = `(function(){try{var t=localStorage.getItem("creative-lab-theme");if(t==="light"){document.documentElement.dataset.theme="light";document.documentElement.style.colorScheme="light";}}catch(e){}})();`;
+// Thème clair par défaut sur tous les systèmes et appareils ; le thème sombre
+// n'est appliqué que si l'utilisateur l'a explicitement choisi précédemment.
+const themeInitScript = `(function(){try{var t=localStorage.getItem("creative-lab-theme");var d=document.documentElement;var dark=t==="dark";d.dataset.theme=dark?"dark":"light";d.style.colorScheme=dark?"dark":"light";var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",dark?"#080B0A":"#F4F8FD");}catch(e){}})();`;
 
 // Détection de la langue AVANT le premier rendu : français si le navigateur/système
 // est en français, anglais pour l'anglais et toutes les autres langues (défaut).
@@ -185,7 +187,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html
       lang="fr"
       data-lang="fr"
-      data-theme="dark"
+      data-theme="light"
       suppressHydrationWarning
       className={`${spaceGrotesk.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
     >

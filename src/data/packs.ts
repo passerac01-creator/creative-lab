@@ -21,6 +21,8 @@ export type OfferPack = {
   description: string;
   pricePrefix: string;
   price: string;
+  /** Libellé du bouton de la carte (défaut : « Demander ce pack »). */
+  ctaLabel?: string;
   badge?: string;
   featured?: boolean;
   icon: IconName;
@@ -124,8 +126,9 @@ export const packs: OfferPack[] = [
     kicker: "Pour digitaliser votre activité",
     description:
       "Un SaaS ou une solution digitale sur mesure pour transformer votre activité, accompagné d'une vidéo motion design qui la met en valeur.",
-    pricePrefix: "À partir de",
-    price: "150 000 FCFA",
+    pricePrefix: "Sur mesure",
+    price: "Discutons-en",
+    ctaLabel: "Discuter avec nous",
     badge: "Sur mesure",
     icon: "code",
     href: "/contact?type=application",
