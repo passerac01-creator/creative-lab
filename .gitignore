@@ -49,3 +49,5 @@ pnpm-debug.log*
 .env*
 
 /launch-video-vertical/
+
+/facebook-ad/
