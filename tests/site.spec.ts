@@ -1063,6 +1063,74 @@ test("labo d'animations : 10 propositions verticales à la largeur du bloc texte
   expect(errors).toEqual([]);
 });
 
+test("langue : français si le navigateur est français, sinon anglais (anglais et autres langues par défaut)", async ({ browser }) => {
+  test.setTimeout(150_000);
+
+  for (const locale of ["fr-FR", "fr-CA"]) {
+    const context = await browser.newContext({ locale, viewport: { width: 1440, height: 900 } });
+    const page = await context.newPage();
+    await page.goto("/", { waitUntil: "networkidle" });
+    await expect(page.locator("html")).toHaveAttribute("lang", "fr");
+    await expect(page.locator("html")).toHaveAttribute("data-translated", "fr");
+    await expect(page.locator("html")).not.toHaveClass(/i18n-pending/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Vos idées méritent plus");
+    await expect(page.locator("header.site-header")).toContainText("Réalisations");
+    await expect(page).toHaveTitle(/Studio de création digitale/);
+    await context.close();
+  }
+
+  for (const locale of ["en-US", "en-GB", "de-DE", "es-ES", "ja-JP"]) {
+    const context = await browser.newContext({ locale, viewport: { width: 1440, height: 900 } });
+    const page = await context.newPage();
+    await page.goto("/", { waitUntil: "networkidle" });
+    await page.waitForFunction(() => document.documentElement.getAttribute("data-translated") === "en");
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.locator("html")).not.toHaveClass(/i18n-pending/);
+    await expect(page).toHaveTitle(/Digital creative studio/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Your ideas deserve more");
+    await expect(page.locator("header.site-header")).toContainText("Work");
+
+    if (locale === "de-DE") {
+      // Une langue autre que le français ou l'anglais affiche l'anglais par défaut.
+      await page.goto("/realisations", { waitUntil: "networkidle" });
+      await page.waitForFunction(() => document.documentElement.getAttribute("data-translated") === "en");
+      await expect(page.locator(".project-card h3")).toHaveText([
+        "BlueStone Company Ltd",
+        "Design et Koncepts",
+        "Ahoénouyé",
+        "Maison Éléa",
+        "Atelier Kora",
+        "Maison Baobab",
+        "Pilot",
+        "Terra Nova",
+        "Volt",
+      ]);
+      await page.getByRole("button", { name: "Websites" }).click();
+      await expect(page.getByText("6 projects shown")).toBeVisible();
+
+      await page.goto("/contact", { waitUntil: "networkidle" });
+      await page.waitForFunction(() => document.documentElement.getAttribute("data-translated") === "en");
+      await expect(page.getByRole("heading", { level: 1 })).toContainText("A project in mind?");
+      const submit = page.locator('button[type="submit"]');
+      await expect(submit).toContainText("Send request");
+      await submit.click();
+      await expect(page.locator('main [role="alert"]').first()).toContainText(
+        "Please check the fields noted below",
+      );
+      await expect(page.getByText("Choose a project type.", { exact: true }).first()).toBeVisible();
+
+      await page.goto("/realisations/bluestone", { waitUntil: "networkidle" });
+      await page.waitForFunction(() => document.documentElement.getAttribute("data-translated") === "en");
+      await expect(page.getByRole("heading", { name: "Overview", exact: true })).toBeVisible();
+      await expect(page.getByRole("link", { name: /Visit the live site/ })).toHaveAttribute(
+        "href",
+        "https://bluestonecorp.ca/",
+      );
+    }
+    await context.close();
+  }
+});
+
 test("accessibilité automatique (WCAG 2.1 A/AA) sur les pages clés — thèmes sombre et clair", async ({ page }) => {
   test.setTimeout(540_000);
   await page.emulateMedia({ reducedMotion: "reduce" });

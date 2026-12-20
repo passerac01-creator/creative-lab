@@ -85,6 +85,12 @@ html[data-theme="light"] {
   color-scheme: light;
 }
 
+/* Traduction anglaise automatique : évite tout flash de français pendant la
+   traduction initiale (la classe est posée dans <head>, retirée après traduction). */
+html.i18n-pending body {
+  visibility: hidden;
+}
+
 body {
   background-color: var(--ink);
   color: var(--bone);

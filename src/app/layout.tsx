@@ -10,6 +10,7 @@ import "./animations.css";
 import { FloatingContact } from "@/components/layout/FloatingContact";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
+import { LanguageTranslator } from "@/components/i18n/LanguageTranslator";
 import { Providers } from "@/components/Providers";
 import { services } from "@/data/services";
 import { siteConfig } from "@/data/site";
@@ -129,6 +130,10 @@ export const viewport: Viewport = {
 
 const themeInitScript = `(function(){try{var t=localStorage.getItem("creative-lab-theme");if(t==="light"){document.documentElement.dataset.theme="light";document.documentElement.style.colorScheme="light";}}catch(e){}})();`;
 
+// Détection de la langue AVANT le premier rendu : français si le navigateur/système
+// est en français, anglais pour l'anglais et toutes les autres langues (défaut).
+const langInitScript = `(function(){try{var l=(navigator.languages&&navigator.languages.length?navigator.languages[0]:navigator.language)||"en";var lang=/^fr(?:-|$)/i.test(String(l))?"fr":"en";var d=document.documentElement;d.lang=lang;d.setAttribute("data-lang",lang);if(lang==="en")d.classList.add("i18n-pending");}catch(e){}})();`;
+
 const jsonLdOrganization = {
   "@context": "https://schema.org",
   "@type": "ProfessionalService",
@@ -179,16 +184,19 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html
       lang="fr"
+      data-lang="fr"
       data-theme="dark"
       suppressHydrationWarning
       className={`${spaceGrotesk.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable}`}
     >
       <head>
+        <script dangerouslySetInnerHTML={{ __html: langInitScript }} />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
       <body>
+        <LanguageTranslator />
         <noscript>
-          <style>{`[data-reveal], .process-progress-fill { opacity: 1 !important; transform: none !important; } .hs-float-a { transform: rotate(-2.4deg); } .hs-float-b { transform: rotate(2deg); } .hs-float-c { transform: rotate(-4deg); }`}</style>
+          <style>{`html.i18n-pending body { visibility: visible !important; } [data-reveal], .process-progress-fill { opacity: 1 !important; transform: none !important; } .hs-float-a { transform: rotate(-2.4deg); } .hs-float-b { transform: rotate(2deg); } .hs-float-c { transform: rotate(-4deg); }`}</style>
         </noscript>
         <a
           href="#contenu"
