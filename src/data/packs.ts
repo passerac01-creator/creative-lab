@@ -42,7 +42,7 @@ export const packs: OfferPack[] = [
     description:
       "Une identité graphique complète et une vidéo motion design pour présenter votre activité avec clarté et caractère.",
     pricePrefix: "Tarif du pack",
-    price: "25 000 FCFA",
+    price: "50 000 FCFA",
     badge: "Essentiel",
     icon: "pen",
     href: "/contact?type=design-identite",
@@ -79,7 +79,7 @@ export const packs: OfferPack[] = [
     description:
       "Un site web sur mesure, du design au référencement, avec nom de domaine, hébergement et une vidéo motion pour présenter vos services.",
     pricePrefix: "À partir de",
-    price: "50 000 FCFA",
+    price: "70 000 FCFA",
     badge: "Le plus complet",
     featured: true,
     icon: "layers",

@@ -13,9 +13,9 @@ export const projectTypeOptions: SelectOption[] = [
 ];
 
 export const budgetOptions: SelectOption[] = [
-  { value: "moins-25000", label: "Moins de 25 000 FCFA" },
-  { value: "25000-50000", label: "25 000 – 50 000 FCFA" },
-  { value: "50000-150000", label: "50 000 – 150 000 FCFA" },
+  { value: "moins-50000", label: "Moins de 50 000 FCFA" },
+  { value: "50000-70000", label: "50 000 – 70 000 FCFA" },
+  { value: "70000-150000", label: "70 000 – 150 000 FCFA" },
   { value: "150000-500000", label: "150 000 – 500 000 FCFA" },
   { value: "plus-500000", label: "Plus de 500 000 FCFA" },
   { value: "a-definir", label: "Je ne sais pas encore" },

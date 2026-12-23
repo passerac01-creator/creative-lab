@@ -185,9 +185,9 @@ test("accueil : badge du héros retiré et trois packs après les cinq étapes",
   await expect(cards).toHaveCount(3);
   const texts = (await cards.allInnerTexts()).map((text) => text.toLowerCase());
 
-  // Pack 1 — identité graphique + motion design, 25 000 FCFA.
+  // Pack 1 — identité graphique + motion design, 50 000 FCFA.
   expect(texts[0]).toContain("identité & motion");
-  expect(texts[0]).toContain("25 000 fcfa");
+  expect(texts[0]).toContain("50 000 fcfa");
   expect(texts[0]).toContain("identité graphique");
   expect(texts[0]).toContain("logo & déclinaisons");
   expect(texts[0]).toContain("motion design");
@@ -196,7 +196,7 @@ test("accueil : badge du héros retiré et trois packs après les cinq étapes",
 
   // Pack 2 — site web : tous les types de sites, prestations jusqu'au SEO, domaine + hébergement + motion.
   expect(texts[1]).toContain("site web & visibilité");
-  expect(texts[1]).toMatch(/à partir de\s+50 000 fcfa/);
+  expect(texts[1]).toMatch(/à partir de\s+70 000 fcfa/);
   for (const kind of [
     "Site vitrine",
     "Institutionnel",
@@ -247,7 +247,7 @@ test("accueil : badge du héros retiré et trois packs après les cinq étapes",
   await expect(page).toHaveURL(/\/contact\?type=application$/);
   await expect(page.locator("#contact-project-type")).toHaveValue("application");
   const budgetLabels = await page.locator("#contact-budget option").allInnerTexts();
-  expect(budgetLabels.join(" | ")).toContain("50 000 – 150 000 FCFA");
+  expect(budgetLabels.join(" | ")).toContain("70 000 – 150 000 FCFA");
   expect(budgetLabels.join(" | ")).toContain("Plus de 500 000 FCFA");
 });
 
@@ -678,7 +678,7 @@ test("formulaire de contact : validation, pré-remplissage et envoi réussi", as
   await page.locator("#contact-name").fill("Awa Mensah");
   await page.locator("#contact-email").fill(email);
   await page.locator("#contact-company").fill("Atelier Test");
-  await page.locator("#contact-budget").selectOption("50000-150000");
+  await page.locator("#contact-budget").selectOption("70000-150000");
   await page.locator("#contact-message").fill(
     "Bonjour, nous souhaitons un film motion design pour le lancement de notre nouvelle collection. Pouvez-vous nous accompagner ?",
   );
@@ -703,7 +703,7 @@ test("formulaire de contact : validation, pré-remplissage et envoi réussi", as
   expect(record).toBeTruthy();
   expect(record?.email).toBe(email);
   expect(record?.projectType).toBe("motion-video");
-  expect(record?.budget).toBe("50000-150000");
+  expect(record?.budget).toBe("70000-150000");
   expect(record?.website).toBeUndefined();
 
   // 4) Le bouton « Envoyer une autre demande » réinitialise le formulaire.
