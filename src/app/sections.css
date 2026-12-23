@@ -9,7 +9,6 @@
 .footer-wordmark {
   --logo-ink: color-mix(in srgb, var(--color-bone) 9%, transparent);
   --logo-soft: color-mix(in srgb, var(--color-bone) 5%, transparent);
-  --logo-dot: color-mix(in srgb, var(--color-lime) 55%, transparent);
 }
 
 /* ── Pages intérieures / prose ────────────────────────────── */

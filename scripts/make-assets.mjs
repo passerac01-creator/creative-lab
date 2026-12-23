@@ -12,7 +12,7 @@ const grotesk = b64("space-grotesk-latin.woff2");
 const serif = b64("instrument-serif-latin-italic.woff2");
 const mono = b64("jetbrains-mono-latin.woff2");
 
-const logoSvg = lineSvg({ ...PALETTES["fond-sombre"], ink: "#F5F5F0" }, 36);
+const logoSvg = lineSvg({ ...PALETTES["fond-sombre"], ink: "#F5F5F0" }, 42);
 
 const html = `<!doctype html>
 <html lang="fr">
@@ -70,7 +70,7 @@ const html = `<!doctype html>
   .eyebrow::before { content: ""; width: 30px; height: 1px; background: #4D8DFF; opacity: .65; }
   h1 {
     margin-top: 20px;
-    font-size: 76px; font-weight: 500; line-height: .93; letter-spacing: -.058em;
+    font-size: 72px; font-weight: 500; line-height: .93; letter-spacing: -.058em;
   }
   h1 em { font-family: "IS", serif; font-style: italic; font-weight: 400; color: #4D8DFF; letter-spacing: -.025em; }
   h1 span { color: rgba(245,245,240,.42); }
@@ -245,7 +245,7 @@ console.log("Saved public/og-image.png");
 const apple = await browser.newPage({ viewport: { width: 180, height: 180 }, deviceScaleFactor: 1 });
 // Fond plein cadre : iOS arrondit lui-même les angles.
 await apple.setContent(
-  `<html><body style="margin:0;background:${BLUE}"><svg width="180" height="180" viewBox="0 0 100 100" fill="none" style="display:block" xmlns="http://www.w3.org/2000/svg">${markBody(PALETTES["fond-clair"], 1.45, 0)}</svg></body></html>`,
+  `<html><body style="margin:0;background:${BLUE}"><svg width="180" height="180" viewBox="0 0 100 100" fill="none" style="display:block" xmlns="http://www.w3.org/2000/svg">${markBody(PALETTES["fond-clair"], { radius: 0 })}</svg></body></html>`,
 );
 await apple.screenshot({ path: path.join(root, "src", "app", "apple-icon.png"), caret: "initial" });
 console.log("Saved src/app/apple-icon.png");

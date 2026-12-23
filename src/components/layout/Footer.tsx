@@ -18,7 +18,7 @@ export function Footer() {
       <div className="container-lab relative">
         <div className="grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8 lg:py-20">
           <div className="lg:col-span-5">
-            <Logo sizeClassName="text-[2.4rem]" />
+            <Logo sizeClassName="text-[2.6rem]" />
             <p className="mt-6 max-w-sm text-[1.05rem] leading-relaxed text-bone/85">
               {siteConfig.promise}
             </p>

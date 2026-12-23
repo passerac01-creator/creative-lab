@@ -826,7 +826,7 @@ html[data-theme="light"] .tone-night {
 
 .group:hover .logo-mark__dot,
 .group:focus-visible .logo-mark__dot {
-  transform: translateX(-12.7px);
+  transform: translateX(-24.6px);
 }
 
 @media (prefers-reduced-motion: reduce) {

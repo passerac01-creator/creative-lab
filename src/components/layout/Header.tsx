@@ -110,8 +110,8 @@ export function Header() {
             className="justify-self-start"
             sizeClassName={
               scrolled
-                ? "text-[1.55rem] min-[21.5rem]:text-[1.75rem] sm:text-[1.95rem]"
-                : "text-[1.55rem] min-[21.5rem]:text-[1.75rem] xs:text-[1.9rem] sm:text-[2.2rem]"
+                ? "text-[1.85rem] sm:text-[2.1rem]"
+                : "text-[1.85rem] xs:text-[2rem] sm:text-[2.4rem]"
             }
           />
 
