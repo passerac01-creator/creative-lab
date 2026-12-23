@@ -1,4 +1,5 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
+import { BlockGrid } from "@/components/ui/BlockGrid";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Icon } from "@/components/ui/icons";
 import { HeroStage } from "@/components/visuals/HeroStage";
@@ -36,11 +37,22 @@ function TickerGroup() {
   );
 }
 
+function HeroLine({ index, children }: { index: number; children: ReactNode }) {
+  return (
+    <span className="hero-line">
+      <span className="hero-line__rise" style={{ "--i": index } as CSSProperties}>
+        {children}
+      </span>
+    </span>
+  );
+}
+
 export function Hero() {
   return (
     <section className="hero relative isolate flex min-h-[100svh] flex-col overflow-hidden">
       <div className="hero-bg pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
         <div className="hero-bg-grid absolute inset-0" />
+        <BlockGrid className="hero-bg-blocks absolute inset-0 h-full w-full" />
         <div className="hero-bg-glow absolute right-[-18%] top-[-22%] h-[78vw] w-[78vw] rounded-full sm:right-[-12%] sm:top-[-28%] lg:h-[58vw] lg:w-[58vw]" />
         <div className="hero-bg-glow-b absolute bottom-[-25%] left-[-20%] h-[55vw] w-[55vw] rounded-full" />
         <div className="hero-vline absolute bottom-0 left-[6.5%] top-0 hidden w-px xl:block" />
@@ -55,31 +67,34 @@ export function Hero() {
                 Vos idées méritent plus qu&apos;une simple présence digitale.
               </span>
               <span aria-hidden="true" className="block lg:hidden">
-                Vos <em className="serif-accent text-accent-ink">idées</em>
-                <br />
-                méritent plus
-                <br />
-                qu&apos;une simple
-                <br />
-                <span className="text-bone/45">présence</span>
-                <br />
-                digitale<span className="text-accent-ink">.</span>
+                <HeroLine index={0}>
+                  Vos <em className="serif-accent text-accent-ink">idées</em>
+                </HeroLine>
+                <HeroLine index={1}>méritent plus</HeroLine>
+                <HeroLine index={2}>qu&apos;une simple</HeroLine>
+                <HeroLine index={3}>
+                  <span className="text-bone/45">présence</span>
+                </HeroLine>
+                <HeroLine index={4}>
+                  digitale<span className="text-accent-ink">.</span>
+                </HeroLine>
               </span>
               <span aria-hidden="true" className="hidden lg:block">
-                Vos <em className="serif-accent text-accent-ink">idées</em>
-                <br />
-                méritent plus
-                <br />
-                qu&apos;une simple
-                <br />
-                <span className="text-bone/45">présence</span> digitale
-                <span className="text-accent-ink">.</span>
+                <HeroLine index={0}>
+                  Vos <em className="serif-accent text-accent-ink">idées</em>
+                </HeroLine>
+                <HeroLine index={1}>méritent plus</HeroLine>
+                <HeroLine index={2}>qu&apos;une simple</HeroLine>
+                <HeroLine index={3}>
+                  <span className="text-bone/45">présence</span> digitale
+                  <span className="text-accent-ink">.</span>
+                </HeroLine>
               </span>
             </h1>
 
             <p
-              className="enter-up mt-5 max-w-[35rem] text-[1.0625rem] leading-[1.65] text-bone/70 sm:mt-6 sm:text-[1.15rem] lg:max-w-[33rem]"
-              style={{ "--enter-delay": "0.12s" } as CSSProperties}
+              className="enter-up mt-5 max-w-[35rem] text-[1.0625rem] leading-[1.65] text-bone/70 sm:mt-6 sm:text-[1.15rem] lg:max-w-[28rem] xl:max-w-[33rem]"
+              style={{ "--enter-delay": "0.42s" } as CSSProperties}
             >
               Nous concevons des sites web, des applications et des expériences visuelles qui
               transforment votre ambition en réalité.
@@ -87,7 +102,7 @@ export function Hero() {
 
             <div
               className="enter-up mt-6 flex flex-col gap-3 sm:mt-7 sm:flex-row sm:flex-wrap sm:items-center"
-              style={{ "--enter-delay": "0.22s" } as CSSProperties}
+              style={{ "--enter-delay": "0.54s" } as CSSProperties}
             >
               <ButtonLink href="/contact" variant="lime" size="lg" className="w-full sm:w-auto">
                 Démarrer mon projet
@@ -105,7 +120,7 @@ export function Hero() {
 
             <ul
               className="enter-up mt-6 flex flex-wrap gap-x-6 gap-y-2.5 text-[0.8125rem] text-sage sm:mt-8 sm:gap-x-7"
-              style={{ "--enter-delay": "0.32s" } as CSSProperties}
+              style={{ "--enter-delay": "0.66s" } as CSSProperties}
             >
               {assurances.map((item) => (
                 <li key={item} className="inline-flex items-center gap-2">

@@ -1,8 +1,18 @@
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { Icon } from "@/components/ui/icons";
-import { Reveal } from "@/components/ui/Reveal";
+import {
+  FoundationVisual,
+  LayoutVisual,
+  LinksVisual,
+  SquiggleVisual,
+} from "@/components/home/WhyUsVisuals";
+import { InView, Reveal, RevealTitle } from "@/components/ui/Reveal";
 import { SectionBackdrop } from "@/components/ui/SectionBackdrop";
 import { whyUsValues } from "@/data/process";
+
+// Même ordre que whyUsValues.
+const visuals = [LayoutVisual, LinksVisual, SquiggleVisual, FoundationVisual];
 
 /**
  * Section claire dans les deux thèmes :
@@ -32,40 +42,48 @@ export function WhyUs() {
         <div className="mx-auto max-w-4xl text-center">
           <Reveal>
             <p className="eyebrow text-navy/60">Pourquoi Creative Lab</p>
-            <h2 className="display-xl mx-auto mt-6 max-w-4xl text-balance">
+            <RevealTitle className="display-xl mx-auto mt-6 max-w-4xl text-balance">
               Un partenaire unique.{" "}
               <span className="text-navy/55">Quatre façons de voir plus grand.</span>
-            </h2>
+            </RevealTitle>
             <p className="mx-auto mt-6 max-w-2xl text-[1.02rem] leading-relaxed text-navy/70">
               Chez Creative Lab, la stratégie, le design, la technologie et l&apos;image se
               parlent. Pas de relais perdus, pas de promesses que le code ne tient pas.
             </p>
           </Reveal>
 
-          <div className="mt-10 grid gap-x-8 gap-y-9 text-left sm:grid-cols-2 lg:mt-12">
-            {whyUsValues.map((value, index) => (
-              <Reveal key={value.number} delay={index * 0.06}>
-                <div className="h-full rounded-[1.15rem] border border-navy/10 bg-paper/70 p-5 pt-4 shadow-[0_1rem_2.5rem_rgba(10,27,53,0.05)] transition-[border-color,transform,box-shadow] duration-500 hover:-translate-y-0.5 hover:border-lime/35 hover:shadow-[0_1.5rem_3rem_rgba(10,27,53,0.09)] sm:p-6 sm:pt-5">
-                  <div className="flex items-center justify-between gap-4">
-                    <span className="font-mono text-[0.6875rem] font-medium tracking-[0.13em] text-lime">
-                      {value.number}
-                    </span>
-                    <span
-                      className="size-1.5 rounded-full bg-lime/50"
-                      aria-hidden="true"
-                    />
-                  </div>
-                  <h3 className="mt-3 text-[clamp(1.45rem,2.2vw,1.95rem)] font-medium leading-[1.04] tracking-[-0.04em]">
+        </div>
+
+        <InView className="why-bento mt-12 lg:mt-14" amount={0.15}>
+          {whyUsValues.map((value, index) => {
+            const Visual = visuals[index];
+            return (
+              <article
+                key={value.number}
+                className="why-tile deal"
+                data-spot=""
+                style={{ "--i": index } as CSSProperties}
+              >
+                <div className="why-tile__visual">
+                  <Visual />
+                </div>
+                <div className="why-tile__body">
+                  <span className="font-mono text-[0.6875rem] font-medium tracking-[0.13em] text-lime">
+                    {value.number}
+                  </span>
+                  <h3 className="mt-2.5 text-[clamp(1.55rem,2.3vw,2.15rem)] font-medium leading-[1.04] tracking-[-0.04em]">
                     {value.title}
                   </h3>
-                  <p className="mt-3 text-[0.94rem] leading-relaxed text-navy/68">
+                  <p className="mt-3 max-w-xl text-[0.94rem] leading-relaxed text-navy/70">
                     {value.description}
                   </p>
                 </div>
-              </Reveal>
-            ))}
-          </div>
+              </article>
+            );
+          })}
+        </InView>
 
+        <div className="text-center">
           <Reveal delay={0.1} className="mt-10">
             <Link
               href="/a-propos"

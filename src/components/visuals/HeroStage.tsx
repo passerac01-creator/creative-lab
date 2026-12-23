@@ -144,11 +144,7 @@ export function HeroStage() {
           }}
           aria-hidden="true"
         >
-          <IdeaBulb style={{ "--bulb-size": "clamp(4.2rem, 16.5cqw, 6.4rem)" } as CSSProperties} />
-          <span className="hero-stage__bulb-label">
-            <span className="hs-chip-dot" />
-            Idée en lumière
-          </span>
+          <IdeaBulb style={{ "--bulb-size": "clamp(4rem, 15cqw, 5.4rem)" } as CSSProperties} />
         </motion.div>
       </div>
     </div>

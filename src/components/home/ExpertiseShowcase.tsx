@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Icon } from "@/components/ui/icons";
-import { Reveal } from "@/components/ui/Reveal";
+import { Reveal, RevealTitle } from "@/components/ui/Reveal";
 import { ServiceVisual } from "@/components/visuals/ServiceVisual";
 import { services } from "@/data/services";
 import { cn } from "@/lib/utils";
@@ -32,12 +32,12 @@ export function ExpertiseShowcase() {
             <p className="eyebrow text-accent-ink">
               Nos expertises
             </p>
-            <h2 className="display-xl mt-6 text-bone">
+            <RevealTitle className="display-xl mt-6 text-bone">
               Quatre disciplines.
               <br className="hidden lg:block" />{" "}
               <span className="text-bone/45">Une seule exigence&nbsp;:</span> que ça fonctionne, et
               que ça se voie.
-            </h2>
+            </RevealTitle>
           </Reveal>
 
           <Reveal delay={0.1} className="lg:col-span-5 lg:pb-1">
@@ -169,10 +169,10 @@ export function ExpertiseShowcase() {
                 <AnimatePresence mode="wait" initial={false}>
                   <motion.div
                     key={active.id}
-                    initial={{ opacity: 0, y: 16, scale: 0.985 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -10, scale: 0.985 }}
-                    transition={reduce ? { duration: 0 } : { duration: 0.38, ease: EASE }}
+                    initial={{ clipPath: "inset(100% 0% 0% 0% round 28px)", y: 40 }}
+                    animate={{ clipPath: "inset(0% 0% 0% 0% round 28px)", y: 0 }}
+                    exit={{ clipPath: "inset(0% 0% 100% 0% round 28px)", y: -24 }}
+                    transition={reduce ? { duration: 0 } : { duration: 0.45, ease: EASE }}
                   >
                     <ServiceVisual visual={active.visual} />
                   </motion.div>

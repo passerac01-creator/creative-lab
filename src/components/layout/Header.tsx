@@ -98,29 +98,14 @@ export function Header() {
   const hasPhotoHero = projects.some(
     (project) => Boolean(project.heroImage) && pathname === `/realisations/${project.slug}`,
   );
-  const solidHeader = (scrolled || hasPhotoHero) && !open;
 
   return (
     <>
       <header
-        className={cn(
-          "site-header fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,backdrop-filter] duration-500",
-          solidHeader
-            ? cn(
-                "border-b border-bone/10 backdrop-blur-xl",
-                hasPhotoHero && !scrolled
-                  ? "bg-ink/90"
-                  : "bg-ink/80 supports-[backdrop-filter]:bg-ink/65",
-              )
-            : "border-b border-transparent bg-transparent",
-        )}
+        className="site-header fixed inset-x-0 top-0 z-50"
+        data-state={open ? "open" : scrolled ? "capsule" : hasPhotoHero ? "bar" : "top"}
       >
-        <div
-          className={cn(
-            "container-lab grid grid-cols-[1fr_auto] items-center transition-[height] duration-500 lg:grid-cols-[1fr_auto_1fr]",
-            scrolled ? "h-[4.25rem] lg:h-[4.5rem]" : "h-[4.5rem] lg:h-[5.5rem]",
-          )}
-        >
+        <div className="site-header__shell container-lab grid grid-cols-[1fr_auto] items-center lg:grid-cols-[1fr_auto_1fr]">
           <Logo className="justify-self-start" markSize={scrolled ? 27 : 30} />
 
           <nav aria-label="Navigation principale" className="hidden items-center gap-8 lg:flex xl:gap-10">

@@ -7,6 +7,7 @@ import "./sections.css";
 import "./people.css";
 import "./showcase.css";
 import "./animations.css";
+import "./blocks.css";
 import { FloatingContact } from "@/components/layout/FloatingContact";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
@@ -198,7 +199,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <body>
         <LanguageTranslator />
         <noscript>
-          <style>{`html.i18n-pending body { visibility: visible !important; } [data-reveal], .process-progress-fill { opacity: 1 !important; transform: none !important; } .hs-float-a { transform: rotate(-2.4deg); } .hs-float-b { transform: rotate(2deg); } .hs-float-c { transform: rotate(-4deg); }`}</style>
+          <style>{`html.i18n-pending body { visibility: visible !important; } [data-reveal], .process-progress-fill, .deal { opacity: 1 !important; transform: none !important; clip-path: none !important; } .hs-float-a { transform: rotate(-2.4deg); } .hs-float-b { transform: rotate(2deg); } .hs-float-c { transform: rotate(-4deg); }`}</style>
         </noscript>
         <a
           href="#contenu"

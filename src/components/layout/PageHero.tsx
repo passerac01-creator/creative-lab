@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Icon } from "@/components/ui/icons";
+import { RevealTitle } from "@/components/ui/Reveal";
 import { SectionBackdrop } from "@/components/ui/SectionBackdrop";
 import { cn } from "@/lib/utils";
 
@@ -89,7 +90,9 @@ export function PageHero({
               <span className="eyebrow-line" />
               {eyebrow}
             </p>
-            <h1 className={cn("page-hero-title mt-6 text-bone", titleClassName)}>{title}</h1>
+            <RevealTitle as="h1" className={cn("page-hero-title mt-6 text-bone", titleClassName)}>
+              {title}
+            </RevealTitle>
           </div>
 
           {(description || children) && (

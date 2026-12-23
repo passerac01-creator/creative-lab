@@ -1,7 +1,7 @@
 "use client";
 
-import { motion } from "motion/react";
-import type { ReactNode } from "react";
+import { motion, useInView } from "motion/react";
+import { useRef, type ReactNode } from "react";
 
 type RevealProps = {
   children: ReactNode;
@@ -96,5 +96,63 @@ export function RevealItem({
     >
       {children}
     </motion.div>
+  );
+}
+
+/**
+ * Titre de section qui « monte » derrière un volet. Le texte n'est pas découpé
+ * en mots : la traduction automatique FR → EN travaille sur les nœuds de texte.
+ * L'observation se fait sur l'enveloppe, jamais sur l'élément masqué.
+ */
+export function RevealTitle({
+  children,
+  className,
+  as = "h2",
+}: {
+  children: ReactNode;
+  className?: string;
+  as?: "h1" | "h2";
+}) {
+  const Title = as === "h1" ? motion.h1 : motion.h2;
+  return (
+    <motion.div
+      initial="hidden"
+      whileInView="visible"
+      viewport={{ once: true, amount: 0.2, margin: "0px 0px -6% 0px" }}
+    >
+      <Title
+        data-reveal=""
+        className={className}
+        variants={{
+          hidden: { clipPath: "inset(0% -4% 100% -4%)", y: 56 },
+          visible: {
+            clipPath: "inset(-20% -4% -20% -4%)",
+            y: 0,
+            transition: { duration: 1.05, ease: EASE },
+          },
+        }}
+      >
+        {children}
+      </Title>
+    </motion.div>
+  );
+}
+
+/** Pose `data-in="true"` une fois visible ; la chorégraphie est décrite en CSS. */
+export function InView({
+  children,
+  className,
+  amount = 0.25,
+}: {
+  children: ReactNode;
+  className?: string;
+  amount?: number;
+}) {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, amount });
+  return (
+    <div ref={ref} className={className} data-in={inView}>
+      {children}
+    </div>
   );
 }

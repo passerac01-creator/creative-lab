@@ -176,7 +176,7 @@ function FlowCard({
             project={project}
             mode="hover"
             showHint={false}
-            className="absolute inset-0"
+            className="r3d-card__screen"
           />
 
           <span

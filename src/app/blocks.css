@@ -1,0 +1,820 @@
+/* ═══════════════════════════════════════════════════════════════
+   BLOCS — la signature animée du studio : des blocs qui s'allument,
+   s'empilent, se recomposent. Tous les tons passent par les tokens.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── Ton « nuit » : redéfinit les rôles pour une section entière ── */
+
+.tone-night,
+html[data-theme="light"] .tone-night {
+  --color-ink: #071631;
+  --color-ink-2: #0c2047;
+  --color-ink-3: #122a5a;
+  --color-bone: #f4f8fd;
+  --color-sage: #a3b5d1;
+  --color-accent-ink: #7cb0ff;
+  --bone: var(--color-bone);
+  --ink: var(--color-ink);
+  --accent-ink: var(--color-accent-ink);
+  --line: color-mix(in srgb, var(--color-bone) 14%, transparent);
+}
+
+/* ── En-tête : barre en haut de page, capsule flottante au scroll ── */
+
+.site-header {
+  pointer-events: none;
+}
+
+.site-header__shell {
+  height: 4.5rem;
+  border: 1px solid transparent;
+  border-radius: 0;
+  pointer-events: auto;
+  transition:
+    max-width 0.6s var(--ease-soft),
+    height 0.5s var(--ease-soft),
+    margin-top 0.5s var(--ease-soft),
+    padding-inline 0.6s var(--ease-soft),
+    border-radius 0.5s var(--ease-soft),
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    box-shadow 0.35s ease;
+}
+
+@media (min-width: 64rem) {
+  .site-header__shell {
+    height: 5.5rem;
+  }
+}
+
+.site-header[data-state="bar"] {
+  background: color-mix(in srgb, var(--color-ink) 90%, transparent);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+
+.site-header[data-state="capsule"] .site-header__shell {
+  height: 3.75rem;
+  max-width: min(calc(100% - 1.25rem), 72rem);
+  margin-top: 0.625rem;
+  padding-inline: 1.15rem 0.45rem;
+  border-color: color-mix(in srgb, var(--color-bone) 11%, transparent);
+  border-radius: 1.875rem;
+  background: color-mix(in srgb, var(--color-ink-2) 93%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.4);
+  backdrop-filter: blur(20px) saturate(1.4);
+  box-shadow: 0 0.9rem 2.4rem rgba(6, 21, 44, 0.12);
+}
+
+/* ── Héros : lignes du titre et cases du quadrillage ───────────── */
+
+.hero-line {
+  display: block;
+  overflow: hidden;
+  /* Laisse respirer accents et jambages malgré l'interligne serré. */
+  margin: 0 -0.06em -0.32em;
+  padding: 0.16em 0.06em;
+}
+
+.hero-line:first-child {
+  margin-top: -0.16em;
+}
+
+.hero-line:last-child {
+  margin-bottom: -0.16em;
+}
+
+.hero-line__rise {
+  display: block;
+  animation: hero-line-rise 1s var(--ease-out-expo) both;
+  animation-delay: calc(var(--i) * 0.085s);
+}
+
+@keyframes hero-line-rise {
+  from {
+    transform: translate3d(0, 118%, 0) rotate(2.5deg);
+  }
+  to {
+    transform: none;
+  }
+}
+
+.hero-bg-blocks {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.5) 60%, transparent 94%);
+  mask-image: linear-gradient(to bottom, #000 0%, rgba(0, 0, 0, 0.5) 60%, transparent 94%);
+}
+
+/* ── Halo de bordure qui suit le pointeur ──────────────────────── */
+
+[data-spot] {
+  --mx: 50%;
+  --my: 0px;
+}
+
+[data-spot]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 1.5px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(16rem circle at var(--mx) var(--my), var(--color-lime), transparent 70%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  transition: opacity 0.35s ease;
+}
+
+@media (hover: hover) {
+  [data-spot]:hover::before {
+    opacity: 1;
+  }
+}
+
+/* ── Constat : blocs qui s'empilent au scroll ──────────────────── */
+
+.friction-stack {
+  display: grid;
+  gap: 1rem;
+}
+
+.friction-slot {
+  position: sticky;
+  top: calc(5.5rem + var(--i) * 0.75rem);
+}
+
+.friction-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  min-height: 21rem;
+  padding: 1.5rem;
+  border: 1px solid color-mix(in srgb, var(--color-bone) 11%, transparent);
+  border-radius: 1.75rem;
+  background: var(--color-ink-2);
+  box-shadow: 0 -0.8rem 2.4rem rgba(6, 21, 44, 0.07);
+  transform-origin: 50% 0%;
+}
+
+@media (min-width: 48rem) {
+  .friction-card {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 2.5rem;
+    min-height: 20.5rem;
+    padding: 2rem 2rem 2rem 2.25rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .friction-slot {
+    top: calc(7rem + var(--i) * 0.9rem);
+  }
+}
+
+.friction-visual {
+  position: relative;
+  flex: none;
+  order: -1;
+  height: 7rem;
+  overflow: hidden;
+  border-radius: 1.1rem;
+  background: color-mix(in srgb, var(--color-lime) 7%, var(--color-ink-2));
+}
+
+@media (min-width: 48rem) {
+  .friction-visual {
+    order: 0;
+    width: 15rem;
+    height: auto;
+  }
+}
+
+.friction-visual i {
+  display: block;
+  background: color-mix(in srgb, var(--color-bone) 14%, transparent);
+}
+
+/* Invisible : une case parmi d'autres, puis elle s'allume. */
+.friction-visual--hidden {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0.5rem;
+  padding: 1.25rem;
+}
+
+@media (min-width: 48rem) {
+  .friction-visual--hidden {
+    align-content: center;
+  }
+
+  .friction-visual--hidden i {
+    aspect-ratio: 1;
+  }
+}
+
+.friction-visual--hidden i:nth-child(13) {
+  background: var(--color-lime);
+  animation: block-found 5s var(--ease-soft) infinite;
+}
+
+@keyframes block-found {
+  0%,
+  22% {
+    opacity: 0.12;
+    transform: scale(1);
+  }
+  42%,
+  84% {
+    opacity: 1;
+    transform: scale(1.45);
+  }
+  100% {
+    opacity: 0.12;
+    transform: scale(1);
+  }
+}
+
+/* Décalée : des assises de travers qui s'alignent. */
+.friction-visual--shifted {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 1rem;
+}
+
+.friction-visual--shifted i {
+  --shift: 34%;
+  width: 56%;
+  height: 16%;
+  margin-inline: auto;
+  animation: block-align 5s var(--ease-soft) infinite;
+  animation-delay: calc(var(--i) * 0.09s);
+}
+
+.friction-visual--shifted i:nth-child(even) {
+  --shift: -30%;
+}
+
+.friction-visual--shifted i:nth-child(3) {
+  --shift: 14%;
+  background: var(--color-lime);
+}
+
+@keyframes block-align {
+  0%,
+  22%,
+  100% {
+    transform: translateX(var(--shift));
+  }
+  46%,
+  82% {
+    transform: none;
+  }
+}
+
+/* Manuelle : des lignes qui se traitent toutes seules. */
+.friction-visual--manual {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 1.1rem 1.5rem;
+}
+
+.friction-visual--manual i {
+  position: relative;
+  height: 13%;
+  overflow: hidden;
+}
+
+.friction-visual--manual i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--color-lime);
+  transform-origin: 0 50%;
+  animation: block-fill 5s var(--ease-soft) infinite;
+  animation-delay: calc(var(--i) * 0.32s);
+}
+
+@keyframes block-fill {
+  0%,
+  8% {
+    transform: scaleX(0);
+  }
+  32%,
+  78% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  92%,
+  100% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+}
+
+/* Silencieuse : un signal plat qui prend du volume. */
+.friction-visual--silent {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 1.25rem;
+}
+
+.friction-visual--silent i {
+  --peak: calc(0.35 + 0.65 * abs(sin(var(--i) * 1.35)));
+  flex: 1;
+  height: 72%;
+  background: var(--color-lime);
+  animation: block-voice 5s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.05s);
+}
+
+@keyframes block-voice {
+  0%,
+  18%,
+  100% {
+    opacity: 0.25;
+    transform: scaleY(0.05);
+  }
+  34%,
+  58% {
+    opacity: 1;
+    transform: scaleY(var(--peak, 0.7));
+  }
+  46%,
+  70% {
+    opacity: 1;
+    transform: scaleY(calc(var(--peak, 0.7) * 0.55));
+  }
+}
+
+/* ── Distribution des blocs (bento et packs) ───────────────────── */
+
+.deal {
+  opacity: 0;
+  transform: translate3d(var(--deal-x, 0), 4rem, 0) rotate(var(--deal-r, 0deg)) scale(0.96);
+  transition:
+    transform 1s var(--ease-soft) calc(var(--i) * 0.09s),
+    opacity 0.6s ease calc(var(--i) * 0.09s);
+}
+
+[data-in="true"] > .deal {
+  opacity: 1;
+  transform: none;
+}
+
+/* Les trois packs partent d'une même pile, puis s'écartent. */
+@media (min-width: 64rem) {
+  .pack-deal > .deal {
+    --deal-x: calc((1 - var(--i)) * 88%);
+    --deal-r: calc((var(--i) - 1) * 5deg);
+    transition-delay: 0s;
+  }
+
+  .pack-deal > .deal:nth-child(2) {
+    z-index: 1;
+  }
+}
+
+/* ── Pourquoi : grille bento ───────────────────────────────────── */
+
+.why-bento {
+  display: grid;
+  gap: 1rem;
+}
+
+.why-tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--color-navy) 10%, transparent);
+  border-radius: 1.75rem;
+  background: var(--color-paper);
+  color: var(--color-navy);
+}
+
+.why-tile__visual {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 13rem;
+  margin: 0.6rem 0.6rem 0;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  background: color-mix(in srgb, var(--color-lime) 7%, var(--color-paper));
+}
+
+.why-tile__body {
+  padding: 1.35rem 1.5rem 1.6rem;
+}
+
+@media (min-width: 64rem) {
+  .why-bento {
+    grid-template-columns: repeat(12, 1fr);
+    gap: 1.25rem;
+  }
+
+  .why-tile {
+    grid-column: span 5;
+  }
+
+  .why-tile:nth-child(1),
+  .why-tile:nth-child(4) {
+    grid-column: span 7;
+  }
+
+  .why-tile__visual {
+    height: 16rem;
+  }
+
+  .why-tile__body {
+    padding: 1.6rem 1.9rem 1.9rem;
+  }
+}
+
+.why-layout {
+  position: relative;
+  width: min(74%, 25rem);
+  height: 72%;
+}
+
+.why-layout i {
+  position: absolute;
+  border-radius: 0.4rem;
+  background: color-mix(in srgb, var(--color-lime) 22%, var(--color-paper));
+  transition:
+    left 0.9s var(--ease-soft),
+    top 0.9s var(--ease-soft),
+    width 0.9s var(--ease-soft),
+    height 0.9s var(--ease-soft);
+  transition-delay: calc(var(--i) * 0.045s);
+}
+
+.why-layout i:nth-child(2) {
+  background: var(--color-lime);
+}
+
+.why-layout i:nth-child(5) {
+  background: var(--color-navy);
+}
+
+.why-links {
+  position: absolute;
+  inset: 0;
+}
+
+.why-links svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+}
+
+.why-links__line {
+  stroke: color-mix(in srgb, var(--color-lime) 28%, transparent);
+  stroke-width: 1.5;
+}
+
+.why-links__flow {
+  stroke: var(--color-lime);
+  stroke-width: 3;
+  stroke-dasharray: 14 200;
+  stroke-dashoffset: 14;
+  animation: link-flow 3.2s ease-in-out infinite;
+  animation-delay: calc(var(--i) * 0.8s);
+}
+
+@keyframes link-flow {
+  60%,
+  100% {
+    stroke-dashoffset: -110;
+  }
+}
+
+.why-links b,
+.why-links span {
+  position: absolute;
+  transform: translate(-50%, -50%);
+}
+
+.why-links b {
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 3.75rem;
+  height: 3.75rem;
+  border-radius: 1.1rem;
+  background: var(--color-lime);
+  color: #fff;
+  box-shadow: 0 1rem 2rem rgba(21, 94, 239, 0.3);
+}
+
+.why-links span {
+  padding: 0.55rem 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--color-navy) 12%, transparent);
+  border-radius: 0.7rem;
+  background: var(--color-paper);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+}
+
+.why-links span:nth-of-type(odd) {
+  left: 20%;
+}
+
+.why-links span:nth-of-type(even) {
+  left: 80%;
+}
+
+.why-links span:nth-of-type(-n + 2) {
+  top: 20%;
+}
+
+.why-links span:nth-of-type(n + 3) {
+  top: 80%;
+}
+
+.why-squiggle {
+  width: 84%;
+  overflow: visible;
+}
+
+.why-squiggle path {
+  fill: none;
+  stroke: var(--color-lime);
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition: stroke-dashoffset 2.8s cubic-bezier(0.45, 0, 0.2, 1) 0.4s;
+}
+
+.why-squiggle circle {
+  fill: var(--color-navy);
+  transform: scale(0);
+  transform-origin: 398px 76px;
+  transition: transform 0.6s var(--ease-out-expo) 2.9s;
+}
+
+[data-in="true"] .why-squiggle path {
+  stroke-dashoffset: 0;
+}
+
+[data-in="true"] .why-squiggle circle {
+  transform: none;
+}
+
+.why-foundation {
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 0.4rem;
+  width: min(80%, 26rem);
+}
+
+.why-foundation li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: calc(100% - var(--i) * 11%);
+  padding: 0.6rem 0.65rem 0.6rem 1rem;
+  border-radius: 0.65rem;
+  background: var(--color-paper);
+  box-shadow: 0 0.4rem 1.2rem rgba(10, 27, 53, 0.08);
+  font-size: 0.84rem;
+  font-weight: 500;
+  line-height: 1;
+  opacity: 0;
+  transform: translateY(-3.5rem);
+  transition:
+    transform 0.75s var(--ease-out-expo) calc(0.5s + var(--i) * 0.2s),
+    opacity 0.3s ease calc(0.5s + var(--i) * 0.2s);
+}
+
+[data-in="true"] .why-foundation li {
+  opacity: 1;
+  transform: none;
+}
+
+.why-foundation em {
+  display: grid;
+  place-items: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 0.4rem;
+  background: var(--color-lime);
+  color: #fff;
+}
+
+/* ── Processus : escalier de blocs qui s'allument ──────────────── */
+
+.process-stairs {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.process-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 1.35rem 1.35rem 1.5rem;
+  border: 1px solid color-mix(in srgb, var(--color-bone) 11%, transparent);
+  border-radius: 1.4rem;
+  background: color-mix(in srgb, var(--color-ink-2) 45%, var(--color-ink));
+  transition:
+    background-color 0.6s ease,
+    border-color 0.6s ease,
+    box-shadow 0.6s ease,
+    transform 0.8s var(--ease-soft);
+}
+
+.process-step__num {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 0.75rem;
+  background: color-mix(in srgb, var(--color-bone) 7%, transparent);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: color-mix(in srgb, var(--color-bone) 75%, transparent);
+  transition:
+    background-color 0.5s ease,
+    color 0.5s ease;
+}
+
+.process-step:not([data-state="next"]) {
+  background: var(--color-ink-2);
+}
+
+.process-step:not([data-state="next"]) .process-step__num {
+  background: var(--color-lime);
+  color: #fff;
+}
+
+.process-step[data-state="current"] {
+  border-color: color-mix(in srgb, var(--color-lime) 55%, transparent);
+  box-shadow: 0 1.6rem 3.2rem rgba(21, 94, 239, 0.14);
+}
+
+@media (min-width: 40rem) and (max-width: 63.99rem) {
+  .process-stairs {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .process-step:last-child {
+    grid-column: span 2;
+  }
+}
+
+@media (min-width: 64rem) {
+  .process-stairs {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.85rem;
+  }
+
+  .process-step {
+    margin-top: calc((4 - var(--i)) * 1.35rem);
+    margin-bottom: calc(var(--i) * 1.35rem);
+  }
+
+  .process-step[data-state="next"] {
+    transform: translateY(1.75rem);
+  }
+}
+
+/* ── Rideau de blocs vers la section nuit ──────────────────────── */
+
+.block-curtain {
+  position: absolute;
+  inset-inline: 0;
+  bottom: calc(100% - 1px);
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  height: clamp(3rem, 6vw, 6rem);
+  pointer-events: none;
+}
+
+.block-curtain__col {
+  margin-right: -1px;
+  background: var(--color-ink);
+  transform-origin: 50% 100%;
+}
+
+.block-curtain__col:last-child {
+  margin-right: 0;
+}
+
+/* Raccord : la section s'ouvre sur la teinte exacte des blocs. */
+.block-curtain + section::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 16rem;
+  background: linear-gradient(to bottom, var(--color-ink), transparent);
+  pointer-events: none;
+}
+
+@media (max-width: 47.99rem) {
+  .block-curtain {
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  .block-curtain__col:nth-child(6) {
+    margin-right: 0;
+  }
+
+  .block-curtain__col:nth-child(n + 7) {
+    display: none;
+  }
+}
+
+/* ── Orbe : la lumière suit le pointeur ────────────────────────── */
+
+.cta-orb {
+  --ox: 0;
+  --oy: 0;
+}
+
+.cta-orb .cta-orb-core {
+  background: radial-gradient(
+    circle at calc(33% + var(--ox) * 45%) calc(28% + var(--oy) * 45%),
+    #e2edff 0%,
+    #4d8dff 24%,
+    #155eef 54%,
+    #0b3cb8 82%,
+    #07205a 100%
+  );
+  translate: calc(var(--ox) * 1.6rem) calc(var(--oy) * 1.6rem);
+  transition: translate 0.5s var(--ease-soft);
+}
+
+/* ── Mouvement réduit ──────────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-line__rise,
+  .friction-visual i,
+  .friction-visual i::after,
+  .why-links__flow {
+    animation: none !important;
+  }
+
+  .friction-visual--hidden i:nth-child(13) {
+    transform: scale(1.45);
+  }
+
+  .friction-visual--silent i {
+    transform: scaleY(var(--peak, 0.7));
+  }
+
+  .friction-card,
+  .process-step,
+  .deal,
+  .why-foundation li,
+  .why-squiggle circle {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .why-squiggle path {
+    stroke-dashoffset: 0 !important;
+  }
+
+  .hero-bg-blocks,
+  .block-curtain {
+    display: none;
+  }
+}
+
+/* ── Portfolio : une barre de fenêtre porte les badges, ils ne
+      recouvrent plus le logo ni le menu des sites présentés ────── */
+
+.r3d-card__media {
+  --bar: 2.75rem;
+}
+
+.r3d-card__media .r3d-card__screen {
+  position: absolute;
+  inset: var(--bar) 0 0;
+}
+
+.r3d-card__media .r3d-badge {
+  top: calc(var(--bar) / 2);
+  translate: 0 -50%;
+}

@@ -176,7 +176,7 @@ html[data-theme="light"] .site-grain {
 }
 
 .section-pad {
-  padding-block: clamp(5.25rem, 9.5vw, 9.5rem);
+  padding-block: clamp(4.75rem, 8vw, 8rem);
 }
 
 .eyebrow {
@@ -567,6 +567,7 @@ html[data-theme="light"] .site-grain {
     opacity: 1 !important;
     transform: none !important;
     scale: 1 !important;
+    clip-path: none !important;
   }
 }
 

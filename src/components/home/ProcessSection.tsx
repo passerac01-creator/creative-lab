@@ -1,9 +1,9 @@
 "use client";
 
-import { motion, useScroll, useSpring } from "motion/react";
-import { useRef } from "react";
+import { useMotionValueEvent, useScroll } from "motion/react";
+import { useRef, useState, type CSSProperties } from "react";
 import { Icon, type IconName } from "@/components/ui/icons";
-import { Reveal } from "@/components/ui/Reveal";
+import { Reveal, RevealTitle } from "@/components/ui/Reveal";
 import { processSteps } from "@/data/process";
 
 const reassurances: { icon: IconName; title: string; text: string }[] = [
@@ -25,12 +25,16 @@ const reassurances: { icon: IconName; title: string; text: string }[] = [
 ];
 
 export function ProcessSection() {
-  const railRef = useRef<HTMLDivElement>(null);
+  const railRef = useRef<HTMLOListElement>(null);
   const { scrollYProgress } = useScroll({
     target: railRef,
-    offset: ["start 78%", "end 72%"],
+    offset: ["start 75%", "end 85%"],
   });
-  const progress = useSpring(scrollYProgress, { stiffness: 90, damping: 24, restDelta: 0.001 });
+  // Étape atteinte au scroll : les blocs s'allument l'un après l'autre.
+  const [active, setActive] = useState(-1);
+  useMotionValueEvent(scrollYProgress, "change", (value) => {
+    setActive(value <= 0 ? -1 : Math.min(processSteps.length - 1, Math.floor(value * processSteps.length)));
+  });
 
   return (
     <section
@@ -47,10 +51,10 @@ export function ProcessSection() {
             <p className="eyebrow text-accent-ink">
               Notre processus
             </p>
-            <h2 className="display-xl mt-6 text-bone">
+            <RevealTitle className="display-xl mt-6 text-bone">
               Cinq étapes.{" "}
               <span className="serif-accent text-accent-ink">Aucune zone d&apos;ombre.</span>
-            </h2>
+            </RevealTitle>
           </Reveal>
           <Reveal delay={0.1} className="lg:col-span-5 lg:pb-1">
             <p className="max-w-md text-[1.02rem] leading-relaxed text-bone/65">
@@ -70,51 +74,39 @@ export function ProcessSection() {
           </Reveal>
         </div>
 
-        <div ref={railRef} className="relative mt-12 lg:mt-16">
-          <div
-            className="absolute left-0 right-0 top-0 hidden h-px bg-bone/12 lg:block"
-            aria-hidden="true"
-          >
-            <motion.div
-              className="process-progress-fill h-full w-full origin-left bg-lime"
-              style={{ scaleX: progress }}
-            />
-          </div>
-
-          <ol className="grid gap-0 lg:grid-cols-5 lg:gap-x-6">
-            {processSteps.map((step) => (
-              <li
-                key={step.number}
-                className="relative flex flex-col border-l border-bone/12 pb-9 pl-7 last:border-l-0 last:pb-0 sm:pb-10 lg:border-l-0 lg:pb-0 lg:pl-0 lg:pt-9"
-              >
-                <span
-                  className="absolute -left-[4.5px] top-1.5 size-[9px] rounded-full bg-lime ring-4 ring-ink lg:left-0 lg:top-[-4.5px] lg:ring-0"
-                  aria-hidden="true"
-                />
-                <span className="font-mono text-[0.625rem] font-medium uppercase tracking-[0.14em] text-accent-ink">
-                  Étape {step.number}
+        <ol ref={railRef} className="process-stairs mt-12 lg:mt-16">
+          {processSteps.map((step, index) => (
+            <li
+              key={step.number}
+              className="process-step"
+              data-spot=""
+              data-state={index < active ? "done" : index === active ? "current" : "next"}
+              style={{ "--i": index } as CSSProperties}
+            >
+              <span className="process-step__num">
+                <span className="sr-only">Étape </span>
+                {step.number}
+              </span>
+              <h3 className="mt-5 text-[clamp(1.4rem,1.75vw,1.7rem)] font-medium leading-none tracking-[-0.045em] text-bone">
+                {step.title}
+              </h3>
+              <p className="mt-3 text-[0.95rem] font-medium leading-snug text-bone/90">
+                {step.kicker}
+              </p>
+              <p className="mb-6 mt-2.5 text-[0.88rem] leading-relaxed text-bone/70">
+                {step.description}
+              </p>
+              <div className="mt-auto border-t border-bone/10 pt-4">
+                <span className="font-mono text-[0.5625rem] font-medium uppercase tracking-[0.13em] text-sage">
+                  Vous repartez avec
                 </span>
-                <h3 className="mt-4 text-[clamp(1.55rem,2.25vw,2.05rem)] font-medium leading-none tracking-[-0.045em] text-bone">
-                  {step.title}
-                </h3>
-                <p className="mt-3 text-[0.95rem] font-medium leading-snug text-bone/90">
-                  {step.kicker}
+                <p className="mt-1.5 text-[0.84rem] leading-snug text-bone/80">
+                  {step.deliverable}
                 </p>
-                <p className="mb-6 mt-2.5 text-[0.9rem] leading-relaxed text-bone/70">
-                  {step.description}
-                </p>
-                <div className="mt-auto border-t border-bone/10 pt-4">
-                  <span className="font-mono text-[0.5625rem] font-medium uppercase tracking-[0.13em] text-sage">
-                    Vous repartez avec
-                  </span>
-                  <p className="mt-1.5 text-[0.84rem] leading-snug text-bone/80">
-                    {step.deliverable}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
+              </div>
+            </li>
+          ))}
+        </ol>
 
         <Reveal className="mt-14 lg:mt-20">
           <div className="grid gap-6 rounded-[1.6rem] border border-bone/10 bg-bone/[0.03] p-6 sm:grid-cols-3 sm:gap-8 sm:p-8">

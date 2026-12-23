@@ -394,7 +394,7 @@ test("images Flow : portraits détourés du héros, ampoule animée et images g�
   await expect(page.locator(".hero-stage .idea-bulb")).toHaveCount(1);
   await expect(page.locator(".idea-bulb")).toHaveCount(1);
   await expect(page.locator(".hero-stage .idea-bulb")).toHaveClass(/is-lit/);
-  await expect(page.getByText("Idée en lumière")).toBeVisible();
+  await expect(page.getByText("Idée en lumière")).toHaveCount(0);
   // Plus de cercle blanc derrière l'ampoule : le disque est transparent, sans ombre ni bordure.
   const bulbDisc = await page.locator(".hero-stage .idea-bulb__disc").evaluate((el) => {
     const styles = getComputedStyle(el);
@@ -646,7 +646,7 @@ test("images Flow : portraits détourés du héros, ampoule animée et images g�
       document.documentElement.dataset.theme = value;
     }, theme);
     await page.waitForTimeout(200);
-    await expect(page.locator("header.site-header")).toHaveClass(/backdrop-blur-xl/);
+    await expect(page.locator("header.site-header")).toHaveCSS("backdrop-filter", /blur\(/);
     const alpha = await page.locator("header.site-header").evaluate((el) => {
       const bg = getComputedStyle(el).backgroundColor;
       const parts = bg.match(/[\d.]+/g);

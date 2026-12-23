@@ -4,7 +4,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { useState, type ReactNode } from "react";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Icon } from "@/components/ui/icons";
-import { Reveal } from "@/components/ui/Reveal";
+import { Reveal, RevealTitle } from "@/components/ui/Reveal";
 import { faqItems, type FaqItem } from "@/data/faq";
 import { cn } from "@/lib/utils";
 
@@ -74,14 +74,14 @@ export function FaqSection({
                   <span className="eyebrow-line" />
                   {eyebrow}
                 </p>
-                <h2 className="display-lg mt-5">
+                <RevealTitle className="display-lg mt-5">
                   {title ?? (
                     <>
                       Les questions que vous vous posez{" "}
                       <span className={light ? "text-navy/55" : "text-bone/45"}>sûrement.</span>
                     </>
                   )}
-                </h2>
+                </RevealTitle>
                 <p
                   className={cn(
                     "mt-6 max-w-sm text-[0.97rem] leading-relaxed",

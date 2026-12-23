@@ -1,7 +1,8 @@
+import type { CSSProperties } from "react";
 import { packs, packsNote } from "@/data/packs";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Icon } from "@/components/ui/icons";
-import { Reveal } from "@/components/ui/Reveal";
+import { InView, Reveal, RevealTitle } from "@/components/ui/Reveal";
 import { SectionBackdrop } from "@/components/ui/SectionBackdrop";
 import { cn } from "@/lib/utils";
 
@@ -32,12 +33,12 @@ export function PacksSection() {
             <p className="eyebrow text-accent-ink">
               Nos packs
             </p>
-            <h2 className="display-xl mt-6 text-bone">
+            <RevealTitle className="display-xl mt-6 text-bone">
               Trois packs clairs.{" "}
               <span className="serif-accent text-accent-ink">
                 Un projet sans zone d&apos;ombre.
               </span>
-            </h2>
+            </RevealTitle>
           </Reveal>
           <Reveal delay={0.1} className="lg:col-span-5 lg:pb-1">
             <p className="max-w-md text-[1.02rem] leading-relaxed text-bone/65">
@@ -47,9 +48,13 @@ export function PacksSection() {
           </Reveal>
         </div>
 
-        <div className="mt-11 grid items-stretch gap-5 lg:mt-14 lg:grid-cols-3">
+        <InView className="pack-deal mt-11 grid items-stretch gap-5 lg:mt-14 lg:grid-cols-3" amount={0.12}>
           {packs.map((pack, index) => (
-            <Reveal key={pack.id} delay={index * 0.07} className="h-full">
+            <div
+              key={pack.id}
+              className="deal h-full"
+              style={{ "--i": index } as CSSProperties}
+            >
               <article
                 className={cn(
                   "pack-card relative flex h-full flex-col overflow-hidden rounded-[1.75rem] border p-6 sm:p-7",
@@ -57,6 +62,7 @@ export function PacksSection() {
                     ? "pack-card--featured border-lime/45"
                     : "border-bone/10",
                 )}
+                data-spot=""
                 aria-labelledby={`pack-${pack.id}-title`}
               >
                 {pack.featured ? (
@@ -183,9 +189,9 @@ export function PacksSection() {
                   </ButtonLink>
                 </div>
               </article>
-            </Reveal>
+            </div>
           ))}
-        </div>
+        </InView>
 
         <Reveal delay={0.08} className="mt-7">
           <p className="border-t border-bone/10 pt-5 text-[0.8rem] leading-relaxed text-sage">
