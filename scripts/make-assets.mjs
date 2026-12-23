@@ -1,7 +1,8 @@
-﻿/* Génère les visuels techniques : image Open Graph (1200×630) et icône Apple (180×180). */
+/* Génère les visuels techniques : logo (icône, géométrie), image Open Graph (1200×630) et icône Apple (180×180). */
 import { chromium } from "@playwright/test";
 import fs from "node:fs";
 import path from "node:path";
+import { BLUE, PALETTES, geometryModule, iconSvg, lineSvg, markBody } from "./brand-logo.mjs";
 
 const root = process.cwd();
 const fontDir = path.join(root, "src", "app", "fonts");
@@ -11,12 +12,7 @@ const grotesk = b64("space-grotesk-latin.woff2");
 const serif = b64("instrument-serif-latin-italic.woff2");
 const mono = b64("jetbrains-mono-latin.woff2");
 
-const logoSvg = `
-<svg width="34" height="34" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
-  <path d="M20 1.5c1.5 9.6 8.9 17 18.5 18.5C28.9 21.5 21.5 28.9 20 38.5 18.5 28.9 11.1 21.5 1.5 20 11.1 18.5 18.5 11.1 20 1.5Z" fill="#4D8DFF"/>
-  <circle cx="20" cy="20" r="4.2" fill="#080B0A"/>
-  <circle cx="33.2" cy="6.8" r="1.8" fill="#4D8DFF"/>
-</svg>`;
+const logoSvg = lineSvg({ ...PALETTES["fond-sombre"], ink: "#F5F5F0" }, 36);
 
 const html = `<!doctype html>
 <html lang="fr">
@@ -59,10 +55,7 @@ const html = `<!doctype html>
   }
   .top { display: flex; align-items: center; justify-content: space-between; }
   .brand { display: flex; align-items: center; gap: 11px; }
-  .brand .word { font-size: 22px; letter-spacing: -0.045em; line-height: 1; white-space: nowrap; }
-  .brand b { font-weight: 700; }
-  .brand i { font-style: normal; font-weight: 300; opacity: .84; margin-left: 4px; }
-  .brand sup { font-size: 9px; color: #4D8DFF; margin-left: 2px; vertical-align: super; }
+  .brand svg { display: block; }
   .top-tag {
     font-family: "JB", monospace; font-size: 11px; letter-spacing: .13em; text-transform: uppercase;
     color: rgba(245,245,240,.62); display: flex; align-items: center; gap: 10px;
@@ -158,7 +151,7 @@ const html = `<!doctype html>
   <div class="glow-b"></div>
   <div class="frame">
     <div class="top">
-      <div class="brand">${logoSvg}<div class="word"><b>CREATIVE</b><i>LAB</i><sup>®</sup></div></div>
+      <div class="brand">${logoSvg}</div>
       <div class="top-tag"><span class="dot"></span> Studio de création digitale</div>
     </div>
 
@@ -231,6 +224,11 @@ const html = `<!doctype html>
 </body>
 </html>`;
 
+// Icône d'onglet et géométrie du composant React
+fs.writeFileSync(path.join(root, "src", "app", "icon.svg"), `${iconSvg(PALETTES["fond-clair"], 64)}\n`);
+fs.writeFileSync(path.join(root, "src", "components", "ui", "logo-geometry.ts"), geometryModule());
+console.log("Saved src/app/icon.svg, src/components/ui/logo-geometry.ts");
+
 const browser = await chromium.launch({
   executablePath: "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
   headless: true,
@@ -245,16 +243,9 @@ console.log("Saved public/og-image.png");
 
 // Icône Apple 180×180
 const apple = await browser.newPage({ viewport: { width: 180, height: 180 }, deviceScaleFactor: 1 });
+// Fond plein cadre : iOS arrondit lui-même les angles.
 await apple.setContent(
-  `<html><body style="margin:0;background:#080B0A;display:grid;place-items:center;width:180px;height:180px">
-    <svg width="180" height="180" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg">
-      <rect width="64" height="64" fill="#080B0A"/>
-      <path d="M32 6c1.9 13.4 12.1 23.6 25.5 25.5C44.1 33.4 33.9 43.6 32 57 30.1 43.6 19.9 33.4 6.5 31.5 19.9 29.6 30.1 19.4 32 6Z" fill="#155EEF"/>
-      <circle cx="32" cy="31.5" r="6" fill="#080B0A"/>
-      <circle cx="52.5" cy="10.5" r="2.6" fill="#155EEF"/>
-    </svg>
-  </body></html>`,
-  { waitUntil: "load" },
+  `<html><body style="margin:0;background:${BLUE}"><svg width="180" height="180" viewBox="0 0 100 100" fill="none" style="display:block" xmlns="http://www.w3.org/2000/svg">${markBody(PALETTES["fond-clair"], 1.45, 0)}</svg></body></html>`,
 );
 await apple.screenshot({ path: path.join(root, "src", "app", "apple-icon.png"), caret: "initial" });
 console.log("Saved src/app/apple-icon.png");

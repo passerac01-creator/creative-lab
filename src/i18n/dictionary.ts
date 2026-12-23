@@ -133,7 +133,6 @@ export const EN_DICTIONARY: Record<string, string> = {
   "C'est normal.": "It's normal.",
   "C'est notre terrain de jeu.": "This is our playground.",
   "CM": "CM",
-  "CREATIVE": "CREATIVE",
   "CREATIVE LAB": "CREATIVE LAB",
   "Cadrage fonctionnel": "Functional framing",
   "Calendrier des récoltes et répartition des équipes": "Harvest calendar and distribution of teams",

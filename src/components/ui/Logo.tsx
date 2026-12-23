@@ -1,52 +1,78 @@
 import Link from "next/link";
+import { LOGO_MARK, LOGO_WORDMARK } from "@/components/ui/logo-geometry";
 import { cn } from "@/lib/utils";
 
-export function LogoMark({ className, size = 34 }: { className?: string; size?: number }) {
+/** Symbole : le C et son point, en blanc dans un carré bleu. */
+export function LogoMark({ className, size = "1em" }: { className?: string; size?: number | string }) {
+  const { c, stroke, dot, radius, zoom } = LOGO_MARK;
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 40 40"
+      viewBox="0 0 100 100"
       fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+      focusable="false"
+      className={cn("logo-mark shrink-0", className)}
+    >
+      <rect width="100" height="100" rx={radius} fill="var(--color-lime)" />
+      <g transform={`translate(50 50) scale(${zoom}) translate(-50 -50)`}>
+        <path d={c} stroke="#fff" strokeWidth={stroke} strokeLinecap="round" />
+        <circle className="logo-mark__dot" cx={dot.cx} cy={dot.cy} r={dot.r} fill="#fff" />
+      </g>
+    </svg>
+  );
+}
+
+/** Écriture « creative lab ». Couleurs : --logo-ink, --logo-soft et --logo-dot. */
+export function LogoWordmark({ className }: { className?: string }) {
+  const { viewBox, creative, lab, dot, stroke } = LOGO_WORDMARK;
+  const letters = (list: typeof creative | typeof lab) =>
+    list.map((letter) => <path key={letter.x} d={letter.d} transform={`translate(${letter.x} 0)`} />);
+  return (
+    <svg
+      viewBox={viewBox}
+      fill="none"
+      strokeWidth={stroke}
+      strokeLinecap="round"
+      strokeLinejoin="round"
       xmlns="http://www.w3.org/2000/svg"
       aria-hidden="true"
       focusable="false"
       className={className}
     >
-      <path
-        d="M20 1.5c1.5 9.6 8.9 17 18.5 18.5C28.9 21.5 21.5 28.9 20 38.5 18.5 28.9 11.1 21.5 1.5 20 11.1 18.5 18.5 11.1 20 1.5Z"
-        fill="var(--color-lime)"
-      />
-      <circle cx="20" cy="20" r="4.2" fill="var(--color-ink)" />
-      <circle cx="33.2" cy="6.8" r="1.8" fill="var(--color-lime)" />
+      <g stroke="var(--logo-ink, currentColor)">{letters(creative)}</g>
+      <circle cx={dot.cx} cy={dot.cy} r={dot.r} fill="var(--logo-dot, var(--color-accent-ink))" />
+      <g stroke="var(--logo-soft)">{letters(lab)}</g>
     </svg>
   );
 }
 
+/** Logo en ligne. Sa taille suit la taille de texte de `sizeClassName` (1em = hauteur de l'icône). */
 export function Logo({
   className,
-  markSize = 30,
+  sizeClassName = "text-[2.2rem]",
   href = "/",
 }: {
   className?: string;
-  markSize?: number;
+  sizeClassName?: string;
   href?: string;
 }) {
   return (
     <Link
       href={href}
       className={cn(
-        "group inline-flex items-center gap-2.5 rounded-sm text-bone transition-opacity hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lime",
+        "group inline-flex items-center gap-[0.3em] rounded-sm leading-none text-bone focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-lime",
+        sizeClassName,
         className,
       )}
     >
-      <LogoMark size={markSize} className="transition-transform duration-500 ease-out group-hover:rotate-90" />
-      <span className="inline-flex items-baseline text-[1.0625rem] leading-none tracking-[-0.045em] sm:text-[1.125rem]">
-        <span className="font-bold">CREATIVE</span>
-        <span className="ml-1 font-light text-bone/80">LAB</span>
-        <span className="ml-0.5 text-[0.5rem] font-medium text-accent-ink">®</span>
+      <LogoMark />
+      <LogoWordmark className="h-[0.68em] w-auto" />
+      <span className="sr-only">
+        <span>Creative Lab</span> <span>— Accueil</span>
       </span>
-      <span className="sr-only">— Accueil</span>
     </Link>
   );
 }

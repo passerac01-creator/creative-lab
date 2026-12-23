@@ -2,7 +2,7 @@
 import { services } from "@/data/services";
 import { footerNav, getMailtoUrl, getWhatsAppUrl, siteConfig } from "@/data/site";
 import { Icon } from "@/components/ui/icons";
-import { Logo } from "@/components/ui/Logo";
+import { Logo, LogoWordmark } from "@/components/ui/Logo";
 
 export function Footer() {
   const whatsappUrl = getWhatsAppUrl();
@@ -18,7 +18,7 @@ export function Footer() {
       <div className="container-lab relative">
         <div className="grid gap-12 py-16 sm:grid-cols-2 lg:grid-cols-12 lg:gap-8 lg:py-20">
           <div className="lg:col-span-5">
-            <Logo markSize={32} />
+            <Logo sizeClassName="text-[2.4rem]" />
             <p className="mt-6 max-w-sm text-[1.05rem] leading-relaxed text-bone/85">
               {siteConfig.promise}
             </p>
@@ -106,16 +106,7 @@ export function Footer() {
           className="select-none overflow-hidden border-t border-bone/10 pb-1 pt-6 sm:pt-8"
           aria-hidden="true"
         >
-          <svg
-            viewBox="0 0 1200 150"
-            className="block h-auto w-full"
-            role="presentation"
-            focusable="false"
-          >
-            <text x="600" y="118" textAnchor="middle" className="footer-wordmark">
-              CREATIVE LAB<tspan className="footer-wordmark-r">®</tspan>
-            </text>
-          </svg>
+          <LogoWordmark className="footer-wordmark block h-auto w-full" />
         </div>
 
         <div className="flex flex-col gap-4 border-t border-bone/10 py-6 text-[0.8125rem] text-sage sm:flex-row sm:items-center sm:justify-between">

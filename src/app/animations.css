@@ -52,17 +52,11 @@ html.anim-lab-open {
   min-width: 0;
 }
 
-.lab-brand__mark {
-  color: #7fb0ff;
-  font-size: 1.05rem;
-  line-height: 1;
-}
-
 .lab-brand__name {
-  font-size: 0.95rem;
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  white-space: nowrap;
+  --logo-ink: #fff;
+  --logo-soft: #9aa3b5;
+  width: auto;
+  height: 1.25rem;
 }
 
 .lab-brand__tag {

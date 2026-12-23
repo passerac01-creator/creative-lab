@@ -17,6 +17,7 @@ import {
   type PortfolioAnimation,
   type PortfolioAnimationKey,
 } from "@/data/portfolio-animations";
+import { LogoMark, LogoWordmark } from "@/components/ui/Logo";
 import { Icon } from "@/components/ui/icons";
 
 /* ────────────────────────────────────────────────────────────────
@@ -503,10 +504,9 @@ export function PortfolioLab() {
     <div className="anim-lab">
       <header className="lab-top">
         <Link href="/" className="lab-brand">
-          <span className="lab-brand__mark" aria-hidden="true">
-            ✦
-          </span>
-          <span className="lab-brand__name">CREATIVE LAB</span>
+          <LogoMark size={28} />
+          <LogoWordmark className="lab-brand__name" />
+          <span className="sr-only">Creative Lab</span>
           <span className="lab-brand__tag">Labo d&apos;animations</span>
         </Link>
         <Link href="/realisations" className="lab-top__link">

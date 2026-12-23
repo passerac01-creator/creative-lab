@@ -818,3 +818,20 @@ html[data-theme="light"] .tone-night {
   top: calc(var(--bar) / 2);
   translate: 0 -50%;
 }
+
+/* ── Logo : au survol, le point rejoint le cœur du C ───────────── */
+.logo-mark__dot {
+  transition: transform 0.5s var(--ease-soft);
+}
+
+.group:hover .logo-mark__dot,
+.group:focus-visible .logo-mark__dot {
+  transform: translateX(-12.7px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .group:hover .logo-mark__dot,
+  .group:focus-visible .logo-mark__dot {
+    transform: none;
+  }
+}

@@ -106,7 +106,14 @@ export function Header() {
         data-state={open ? "open" : scrolled ? "capsule" : hasPhotoHero ? "bar" : "top"}
       >
         <div className="site-header__shell container-lab grid grid-cols-[1fr_auto] items-center lg:grid-cols-[1fr_auto_1fr]">
-          <Logo className="justify-self-start" markSize={scrolled ? 27 : 30} />
+          <Logo
+            className="justify-self-start"
+            sizeClassName={
+              scrolled
+                ? "text-[1.55rem] min-[21.5rem]:text-[1.75rem] sm:text-[1.95rem]"
+                : "text-[1.55rem] min-[21.5rem]:text-[1.75rem] xs:text-[1.9rem] sm:text-[2.2rem]"
+            }
+          />
 
           <nav aria-label="Navigation principale" className="hidden items-center gap-8 lg:flex xl:gap-10">
             {mainNav.map((item) => {
