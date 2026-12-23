@@ -178,6 +178,67 @@ async function deliverByDiscord(payload: ContactPayload, reference: string): Pro
   }
 }
 
+const TELEGRAM_MAX_LENGTH = 4096;
+
+function escapeTelegramHtml(value: string): string {
+  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+async function sendTelegramMessage(token: string, chatId: string, html: string): Promise<void> {
+  let response: Response;
+  try {
+    response = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        chat_id: chatId,
+        text: html,
+        parse_mode: "HTML",
+        link_preview_options: { is_disabled: true },
+      }),
+      signal: AbortSignal.timeout(8000),
+    });
+  } catch {
+    // L'adresse contient le jeton du bot : l'erreur d'origine ne doit jamais finir dans les journaux.
+    throw new Error("telegram_unreachable");
+  }
+
+  if (!response.ok) {
+    throw new Error(`telegram_http_${response.status}`);
+  }
+}
+
+async function deliverByTelegram(payload: ContactPayload, reference: string): Promise<void> {
+  const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
+  const chatId = process.env.TELEGRAM_CHAT_ID?.trim();
+  if (!token || !chatId) throw new Error("telegram_not_configured");
+
+  const field = (label: string, value: string) =>
+    `<b>${label} :</b> ${escapeTelegramHtml(cleanLine(value))}`;
+
+  const summary = [
+    "<b>Nouvelle demande de projet</b>",
+    "",
+    field("Nom", payload.name),
+    field("E-mail", payload.email),
+    field("Entreprise", payload.company || "Non renseignée"),
+    field("Type de projet", getProjectTypeLabel(payload.projectType)),
+    field("Budget indicatif", getBudgetLabel(payload.budget)),
+    field("Référence", reference),
+  ].join("\n");
+  const message = escapeTelegramHtml(payload.message);
+  const full = `${summary}\n\n<b>Message :</b>\n${message}`;
+
+  // Un message Telegram est limité à 4096 caractères : une longue demande part en deux
+  // messages, pour ne jamais couper le texte du client.
+  if (full.length <= TELEGRAM_MAX_LENGTH) {
+    await sendTelegramMessage(token, chatId, full);
+    return;
+  }
+  await sendTelegramMessage(token, chatId, `${summary}\n\n<b>Message :</b> voir ci-dessous`);
+  await sendTelegramMessage(token, chatId, message);
+}
+
 async function deliverToLocalFile(payload: ContactPayload, reference: string): Promise<void> {
   const directory = path.join(process.cwd(), ".data");
   const file = path.join(directory, "contact-submissions.jsonl");
@@ -255,7 +316,10 @@ export async function POST(request: Request) {
   if (process.env.CONTACT_WEBHOOK_URL) {
     channels.push({ name: "webhook", run: () => deliverByWebhook(payload, reference) });
   }
-  if (process.env.CONTACT_DISCORD_WEBHOOK_URL) {
+  // Telegram remplace Discord : dès qu'il est configuré, Discord n'est plus utilisé.
+  if (process.env.TELEGRAM_BOT_TOKEN && process.env.TELEGRAM_CHAT_ID) {
+    channels.push({ name: "telegram", run: () => deliverByTelegram(payload, reference) });
+  } else if (process.env.CONTACT_DISCORD_WEBHOOK_URL) {
     channels.push({ name: "discord", run: () => deliverByDiscord(payload, reference) });
   }
 

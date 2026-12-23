@@ -93,7 +93,8 @@ Toutes les valeurs sont optionnelles pour développer en local, mais **doivent �
 | `NEXT_PUBLIC_CONTACT_EMAIL` | E-mail de contact affiché (footer, page Contact). Vide = masqué. |
 | `RESEND_API_KEY`, `CONTACT_TO_EMAIL`, `CONTACT_FROM_EMAIL` | Envoi des demandes par e-mail via [Resend](https://resend.com). |
 | `CONTACT_WEBHOOK_URL` | Envoi JSON de chaque demande vers un webhook (Zapier, Make, n8n, Slack…). |
-| `CONTACT_DISCORD_WEBHOOK_URL` | Envoi formaté dans un salon Discord. |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Envoi par un bot Telegram. Jeton donné par @BotFather ; identifiant de conversation donné par `node scripts/telegram-setup.mjs`. |
+| `CONTACT_DISCORD_WEBHOOK_URL` | Envoi formaté dans un salon Discord. Ignoré dès que Telegram est configuré. |
 
 ### Réception du formulaire de contact
 
@@ -104,10 +105,11 @@ Le formulaire envoie un `POST` JSON vers `/api/contact` (`src/app/api/contact/ro
 3. ignore silencieusement les robots via un champ piège invisible (`website`) ;
 4. délivre la demande :
    - **Resend** si `RESEND_API_KEY` + `CONTACT_TO_EMAIL` + `CONTACT_FROM_EMAIL` sont définis ;
-   - **Webhook** et/ou **Discord** s'ils sont définis (plusieurs canaux peuvent être actifs en même temps) ;
+   - **Webhook** s'il est défini ;
+   - **Telegram** si `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID` sont définis, sinon **Discord** s'il est défini (Resend et webhook peuvent être actifs en même temps) ;
    - **sinon, en local uniquement** : enregistrement dans `.data/contact-submissions.jsonl` (pratique pour tester, **non durable** sur un hébergement serverless).
 
-> ⚠️ En production, configurez au moins un fournisseur (Resend, webhook ou Discord). Sans fournisseur, les demandes sont écrites dans `.data/`, un dossier ignoré par Git et éphémère sur la plupart des plateformes.
+> ⚠️ En production, configurez au moins un fournisseur (Resend, webhook, Telegram ou Discord). Sans fournisseur, les demandes sont écrites dans `.data/`, un dossier ignoré par Git et éphémère sur la plupart des plateformes.
 
 Le formulaire gère : validation en direct, messages d'erreur accessibles, état de chargement, écran de confirmation avec référence (`CL-XXXXXX`), réinitialisation, pré-remplissage du type de projet via l'URL (`/contact?type=site-web`, `application`, `motion-video`, `design-identite`, `plusieurs`).
 
@@ -277,7 +279,7 @@ Dernière exécution : **20/20 tests Playwright réussis**, dont l'audit axe-cor
 
 - [ ] Renseigner `NEXT_PUBLIC_SITE_URL` avec l'URL de production.
 - [ ] Configurer `NEXT_PUBLIC_WHATSAPP_NUMBER` et/ou `NEXT_PUBLIC_CONTACT_EMAIL` si souhaités.
-- [ ] Configurer un fournisseur de réception du formulaire (`RESEND_*`, `CONTACT_WEBHOOK_URL` ou `CONTACT_DISCORD_WEBHOOK_URL`).
+- [ ] Configurer un fournisseur de réception du formulaire (`RESEND_*`, `CONTACT_WEBHOOK_URL`, `TELEGRAM_*` ou `CONTACT_DISCORD_WEBHOOK_URL`).
 - [ ] **Compléter les mentions légales** (`src/app/mentions-legales/page.tsx`) avec la raison sociale, l'adresse, l'immatriculation, le directeur de la publication et l'hébergeur réels. Les informations présentes sont volontairement génériques et ne constituent pas un avis juridique.
 - [ ] Relire la politique de confidentialité (`src/app/confidentialite/page.tsx`) et l'adapter à votre juridiction / autorité de protection des données.
 - [ ] Ajouter vos prochaines réalisations dans `src/data/projects.ts` (en tête de liste, `isConcept: false`, `liveUrl`, vidéos `previewVideo` / posters `previewPoster`, photos `heroImage`) et remplacer progressivement les concepts générés par IA (retirer `imageCredit` le cas échéant).
@@ -362,7 +364,7 @@ Remplacer l'ancien enregistrement A de parking Hostinger (`2.57.91.91`) et le CN
 2. Dans **Settings → Environment Variables**, ajouter avant le premier déploiement de production :
    - `NEXT_PUBLIC_SITE_URL` = `https://votre-domaine.tld` (sans slash final ; les variables `NEXT_PUBLIC_*` sont intégrées au build, donc redéployer après modification) ;
    - `NEXT_PUBLIC_CONTACT_EMAIL` et éventuellement `NEXT_PUBLIC_WHATSAPP_NUMBER` (chiffres uniquement) ;
-   - **réception du formulaire (obligatoire en production)** : soit `RESEND_API_KEY` + `CONTACT_TO_EMAIL` + `CONTACT_FROM_EMAIL` (domaine expéditeur vérifié chez Resend), soit `CONTACT_DISCORD_WEBHOOK_URL`, soit `CONTACT_WEBHOOK_URL` (Zapier / Make / n8n). Sans fournisseur, l'API tente d'écrire dans `.data/`, ce qui échoue sur le système de fichiers en lecture seule de Vercel.
+   - **réception du formulaire (obligatoire en production)** : soit `RESEND_API_KEY` + `CONTACT_TO_EMAIL` + `CONTACT_FROM_EMAIL` (domaine expéditeur vérifié chez Resend), soit `TELEGRAM_BOT_TOKEN` + `TELEGRAM_CHAT_ID`, soit `CONTACT_DISCORD_WEBHOOK_URL`, soit `CONTACT_WEBHOOK_URL` (Zapier / Make / n8n). Sans fournisseur, l'API tente d'écrire dans `.data/`, ce qui échoue sur le système de fichiers en lecture seule de Vercel.
 3. Déployer. Vercel fournit une URL `*.vercel.app` en HTTPS ; chaque `git push` sur `main` redéploie automatiquement.
 4. **Nom de domaine** : Vercel → projet → **Settings → Domains** → ajouter `votre-domaine.tld` et `www.votre-domaine.tld`. Chez le registrar, créer les enregistrements DNS indiqués par Vercel (généralement `A @ → 76.76.21.21` pour l'apex et `CNAME www → cname.vercel-dns.com` ; toujours reprendre les valeurs affichées dans le panneau Vercel). Le certificat HTTPS est généré automatiquement après propagation DNS. Mettre à jour `NEXT_PUBLIC_SITE_URL` avec ce domaine puis redéployer.
 5. Sur une page WordPress, ne pas essayer d'exécuter ce projet Next.js : utiliser un lien vers le domaine, ou intégrer le site déployé avec un bloc **HTML personnalisé** `<iframe src="https://votre-domaine.tld" …>` (les iframes sont possibles sur WordPress.org ; certains forfaits WordPress.com les bloquent).
@@ -375,7 +377,7 @@ Remplacer l'ancien enregistrement A de parking Hostinger (`2.57.91.91`) et le CN
 - **Visuels générés par IA et vidéos** : les portraits du héros, les six héros photo des concepts et les six sites de démonstration filmés sont des contenus générés par IA (Flow) ou construits pour l'illustration ; ils ne représentent aucune personne, marque ou entreprise réelle. Les 2 héros photo réels (BlueStone, Ahoénouyé) et les 3 vidéos réelles proviennent des sites publics des clients. Toutes les vidéos sont muettes et servent uniquement d'aperçu.
 - **Coordonnées** : aucun e-mail, numéro de téléphone, réseau social ou numéro d'entreprise n'a été inventé. Le formulaire de contact est le canal par défaut ; WhatsApp et e-mail s'activent par variables d'environnement.
 - **Analytics** : aucun traceur ni cookie publicitaire n'est installé. Si vous ajoutez un outil de mesure, mettez à jour la politique de confidentialité et prévoyez un mécanisme de consentement si nécessaire.
-- **Hébergement** : l'API de contact utilise le système de fichiers local en l'absence de fournisseur configuré ; ce mode n'est pas fiable sur un hébergement serverless. Configurez Resend, un webhook ou Discord avant la mise en ligne.
+- **Hébergement** : l'API de contact utilise le système de fichiers local en l'absence de fournisseur configuré ; ce mode n'est pas fiable sur un hébergement serverless. Configurez Resend, un webhook, Telegram ou Discord avant la mise en ligne.
 - **Langue anglaise** : détection et traduction côté navigateur (`navigator.languages[0]`) ; le français est le contenu source et l'anglais le repli pour toutes les autres langues. Le HTML initial servi reste français avant l'exécution du JavaScript : prévoir une internationalisation serveur (routes `/en`) si le SEO anglophone ou un rendu sans JavaScript bilingue étaient demandés.
 - **Images distantes** : si vous utilisez un CDN pour vos visuels de portfolio, autorisez le domaine dans `images.remotePatterns` de `next.config.ts` (les images locales dans `public/portfolio/` fonctionnent sans configuration).
 - **Polices** : Space Grotesk, Instrument Serif et JetBrains Mono sont distribuées sous SIL Open Font License ; les textes de licence se trouvent dans `src/app/fonts/LICENSE-*.txt`.
